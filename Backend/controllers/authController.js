@@ -11,6 +11,7 @@ import {
   emailSchema,
   verifyEmailSchema,
   resetPasswordSchema,
+  googleLoginSchema
 } from "../validators/authValidator.js";
 
 const googleClient = new OAuth2Client();
@@ -108,11 +109,14 @@ export const login = async (req, res, next) => {
     next(err);
   }
 };
-
 export const googleLogin = async (req, res, next) => {
   try {
-    const { id_token } = req.body;
-    if (!id_token) return next({ message: "id_token is required", statusCode: 400 });
+    const { error, value } = googleLoginSchema.validate(req.body ?? {}, {
+      stripUnknown: true,
+    });
+    if (error) return next({ message: error.details[0].message, statusCode: 400 });
+
+    const { id_token } = value;
 
     let payload;
     try {
@@ -162,7 +166,6 @@ export const googleLogin = async (req, res, next) => {
     next(err);
   }
 };
-
 export const logout = async (req, res, next) => {
   try {
     await BlacklistedToken.create({

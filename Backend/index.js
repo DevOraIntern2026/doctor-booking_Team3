@@ -32,6 +32,11 @@ app.use((err, req, res, next) => {
   }
   next(err);
 });
+app.use(express.urlencoded({ extended: true }));
+app.use((req, res, next) => {
+  if (req.body === undefined) req.body = {};
+  next();
+});
 app.get("/health", (req, res) => {
   res.status(200).json({
     status: "ok",

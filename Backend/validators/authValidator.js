@@ -32,7 +32,9 @@ export const resetPasswordSchema = Joi.object({
     .messages({ "any.only": "Passwords do not match" }),
 });
 
-
+export const googleLoginSchema = Joi.object({
+  id_token: Joi.string().required(),
+});
 
 export const createAdminSchema = Joi.object({
   full_name: Joi.string().min(2).max(50).required(),
