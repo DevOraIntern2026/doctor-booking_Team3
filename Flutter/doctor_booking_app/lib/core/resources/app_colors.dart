@@ -11,6 +11,15 @@ abstract class AppColors {
   static const Color lightGreyColor = Color(0xffD9E2EC);
   static const Color blueColor=Color(0XFF0151C4);
   static const Color greenColor=Color(0XFF94EC97);
+
+
+  // Onboarding
+  static const Color onboardingBlue = Color(0xFF0054C8);
+  static const Color onboardingInactiveIndicator = Color(0xFF91B1CA);
+
+  static const Color onboardingBackgroundStart = Color(0xFFACD0DF);
+  static const Color onboardingBackgroundMiddle = Color(0xFFF7FAFC);
+  static const Color onboardingBackgroundEnd = Color(0xFFB8D7E5);
   static const Color toggleBlackColor=Color(0XFF141B34);
   static const Color dividerColor=Color(0XFFE9E9E9);
   static const Color secondaryTextBlackColor=Color(0XFF001C45);

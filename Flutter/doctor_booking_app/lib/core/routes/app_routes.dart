@@ -6,4 +6,5 @@ abstract class AppRoutes {
   static const String verifyOtp='/verify_otp';
   static const String resetPassword='/reset_password';
   static const String home='/home';
+  static const String login='/login';
 }
