@@ -93,7 +93,7 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
               DialogUtils.showMessage(
                 context: context,
                 title: AppLocalizations.of(context)!.success, 
-                message: state.forgetPasswordState!.data!.info!,
+                message: state.forgetPasswordState!.data!.message!,
                 posActionName: AppLocalizations.of(context)!.ok,
                 posAction: () {
                   Navigator.pushNamed(context, AppRoutes.verifyOtp,arguments: emailController.text);

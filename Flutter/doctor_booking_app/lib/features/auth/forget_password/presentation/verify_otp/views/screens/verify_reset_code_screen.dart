@@ -25,6 +25,18 @@ class _VerifyResetCodeScreenState extends State<VerifyResetCodeScreen> {
   VerifyResetCodeViewModel viewModel=getIt<VerifyResetCodeViewModel>();
   final ForgetPasswordViewModel _forgetPasswordViewModel=getIt<ForgetPasswordViewModel>();
   final TextEditingController otpController = TextEditingController();
+  final FocusNode _otpFocusNode = FocusNode();
+  @override
+  void initState() {
+    super.initState();
+    _otpFocusNode.addListener(() {
+      if (_otpFocusNode.hasFocus &&
+          viewModel.state.verifyOtpState?.errorMessage != null) {
+        otpController.clear();
+        viewModel.doIntent(VerifyResetCodeClearErrorEvent());
+      }
+    });
+  }
   @override
   Widget build(BuildContext context) {
     String email = ModalRoute.of(context)?.settings.arguments as String;
@@ -58,43 +70,48 @@ class _VerifyResetCodeScreenState extends State<VerifyResetCodeScreen> {
                     SizedBox(height: 0.01*height,),
                     Text(AppLocalizations.of(context)!.enter_otp_instructions,style: Theme.of(context).textTheme.titleMedium,textAlign: TextAlign.center,),
                     SizedBox(height: 0.02*height,),
-                    Pinput(
-                      length: 6,
-                      controller: otpController,
-                      keyboardType: TextInputType.number,
-                      autofocus: true,
-                      autofillHints: const [AutofillHints.oneTimeCode],
-                      defaultPinTheme: PinTheme(
-                        width: 0.13*width,
-                        height: 0.13*width,
-                        textStyle: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          fontSize: 16
-                        ),
-                        decoration: BoxDecoration(
-                          color: boxColor,
-                          borderRadius: BorderRadius.circular(0.03*width),
-                          border: Border.all(
-                            color: borderColor
+                    Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Pinput(
+                        length: 6,
+                        controller: otpController,
+                        focusNode: _otpFocusNode, 
+                        keyboardType: TextInputType.number,
+                        autofocus: true,
+                        autofillHints: const [AutofillHints.oneTimeCode],
+                        defaultPinTheme: PinTheme(
+                          width: 0.13*width,
+                          height: 0.13*width,
+                          textStyle: Theme.of(context).textTheme.labelMedium?.copyWith(
+                            fontSize: 16
+                          ),
+                          decoration: BoxDecoration(
+                            color: boxColor,
+                            borderRadius: BorderRadius.circular(0.03*width),
+                            border: Border.all(
+                              color: borderColor
+                            )
                           )
-                        )
-                      ),
-                      focusedPinTheme: PinTheme(
-                        width: 0.13*width,
-                        height: 0.13*width,
-                        textStyle: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          fontSize: 16
                         ),
-                        decoration: BoxDecoration(
-                          color: boxColor,
-                          borderRadius: BorderRadius.circular(0.03*width),
-                          border: Border.all(
-                            color: state.verifyOtpState?.errorMessage!=null?AppColors.redColor:AppColors.blueColor
+                        focusedPinTheme: PinTheme(
+                          width: 0.13*width,
+                          height: 0.13*width,
+                          textStyle: Theme.of(context).textTheme.labelMedium?.copyWith(
+                            fontSize: 16
+                          ),
+                          decoration: BoxDecoration(
+                            color: boxColor,
+                            borderRadius: BorderRadius.circular(0.03*width),
+                            border: Border.all(
+                              color: state.verifyOtpState?.errorMessage!=null?AppColors.redColor:AppColors.blueColor
+                            )
                           )
-                        )
+                        ),
+                        onCompleted: (value) {
+                          _otpFocusNode.requestFocus();
+                          viewModel.doIntent(VerifyResetCodeUserEvent(email,value));
+                        },
                       ),
-                      onCompleted: (value) {
-                        viewModel.doIntent(VerifyResetCodeUserEvent(value));
-                      },
                     ),
                     if(errorText!=null) ...[
                       SizedBox(height: 0.01*height,),
@@ -112,7 +129,7 @@ class _VerifyResetCodeScreenState extends State<VerifyResetCodeScreen> {
                             DialogUtils.showMessage(
                               context: context,
                               title: AppLocalizations.of(context)!.success, 
-                              message: state.forgetPasswordState!.data!.info!,
+                              message: state.forgetPasswordState!.data!.message!,
                               posActionName: AppLocalizations.of(context)!.ok
                             );
                           }else if(state.forgetPasswordState?.isLoading==false && state.forgetPasswordState?.errorMessage!=null){
@@ -150,7 +167,7 @@ class _VerifyResetCodeScreenState extends State<VerifyResetCodeScreen> {
                 DialogUtils.showMessage(
                   context: context,
                   title: AppLocalizations.of(context)!.success, 
-                  message: state.verifyOtpState!.data!.status!,
+                  message: state.verifyOtpState!.data!.message!,
                   posActionName: AppLocalizations.of(context)!.ok,
                   posAction: () {
                     Navigator.pushNamed(context, AppRoutes.resetPassword,arguments: email);
@@ -173,6 +190,7 @@ class _VerifyResetCodeScreenState extends State<VerifyResetCodeScreen> {
   }
   @override
   void dispose() {
+    _otpFocusNode.dispose();
     otpController.dispose();
     super.dispose();
   }

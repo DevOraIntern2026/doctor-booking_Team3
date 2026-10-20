@@ -144,7 +144,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           )
                         ),
                         onPressed: () {
-                          
+                          viewModel.doIntent(GoogleSigninUserEvent());
                         }, 
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -174,7 +174,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               );
             }, 
-            listener: (context, state) {
+            listener: (context, state) async{
               if(state.loginUserState?.isLoading==true){
                 DialogUtils.showLoading(context: context, loadingText: AppLocalizations.of(context)!.loading);
               }else if(state.loginUserState?.isLoading==false && state.loginUserState?.data!=null){
@@ -185,7 +185,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   message: AppLocalizations.of(context)!.user_sign_in_success,
                   posActionName: AppLocalizations.of(context)!.ok,
                   posAction: () {
-                    Navigator.pop(context);
                     Navigator.pushReplacementNamed(context, AppRoutes.home);
                   },
                 );
@@ -196,6 +195,28 @@ class _LoginScreenState extends State<LoginScreen> {
                   title: AppLocalizations.of(context)!.failure, 
                   message: state.loginUserState!.errorMessage!,
                  negActionName: AppLocalizations.of(context)!.cancel
+                );
+              }
+              if(state.googleState?.isLoading==true){
+                DialogUtils.showLoading(context: context, loadingText: AppLocalizations.of(context)!.loading);
+              }else if(state.googleState?.isLoading==false && state.googleState?.data!=null){
+                DialogUtils.removeLoading(context: context);
+                DialogUtils.showMessage(
+                  context: context,
+                  title: AppLocalizations.of(context)!.success, 
+                  message: AppLocalizations.of(context)!.user_sign_in_success,
+                  posActionName: AppLocalizations.of(context)!.ok,
+                  posAction: () {
+                    Navigator.pushReplacementNamed(context, AppRoutes.home);
+                  },
+                );
+              }else if(state.googleState?.isLoading==false && state.googleState?.errorMessage!=null){
+                DialogUtils.removeLoading(context: context);
+                DialogUtils.showMessage(
+                  context: context,
+                  title: AppLocalizations.of(context)!.failure, 
+                  message: state.googleState!.errorMessage!,
+                  negActionName: AppLocalizations.of(context)!.cancel
                 );
               }
             },

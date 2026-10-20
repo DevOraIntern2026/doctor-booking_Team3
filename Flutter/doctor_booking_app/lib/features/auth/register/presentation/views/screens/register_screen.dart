@@ -105,27 +105,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               return AppValidators.validatePassword(value,context);
                             },
                           ),
-                          SizedBox(height: 0.01*height,),
-                          Text(AppLocalizations.of(context)!.confirm_password,style: Theme.of(context).textTheme.bodySmall,),
-                          SizedBox(height: 0.01*height,),
-                          TextFormField(
-                            obscureText: state.isConfirmPasswordHidden!,
-                            controller: confirmPasswordController,
-                            decoration: InputDecoration(
-                              hintText: AppLocalizations.of(context)!.hint_confirm_password,
-                              prefixIcon: Icon(Icons.lock_outline,color: AppColors.greyColor,),
-                              suffixIcon: IconButton(
-                                onPressed: () {
-                                  viewModel.doIntent(ToggleConfirmPasswordVisibilityEvent());
-                                }, 
-                                icon: state.isConfirmPasswordHidden!?Icon(Icons.visibility_off_outlined,color: AppColors.toggleBlackColor,):Icon(Icons.visibility_outlined,color: AppColors.toggleBlackColor,)
-                              )
-                            ),
-                            autovalidateMode: AutovalidateMode.onUserInteraction,
-                            validator: (value) {
-                              return AppValidators.validateConfirmPassword(value,passwordController.text,context);
-                            },
-                          ),
                           SizedBox(height: 0.03*height,),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.start,
@@ -162,7 +141,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 final isFormValid = _formKey.currentState?.validate() ?? false;
                                 final isAgreementChecked = state.isAgreementChecked ?? false;
                                 if(isFormValid && isAgreementChecked){
-                                  viewModel.doIntent(RegisterUserEvent(nameController.text,emailController.text,passwordController.text,confirmPasswordController.text));
+                                  viewModel.doIntent(RegisterUserEvent(nameController.text,emailController.text,passwordController.text));
                                 }else if(!isAgreementChecked){
                                   DialogUtils.showMessage(
                                     context: context,
@@ -211,7 +190,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           )
                         ),
                         onPressed: () {
-                          
+                          viewModel.doIntent(GoogleSigninUserEvent());
                         }, 
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -253,7 +232,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   posActionName: AppLocalizations.of(context)!.ok,
                   posAction: () {
                     Navigator.pop(context);
-                    Navigator.pushReplacementNamed(context, AppRoutes.home);
                   },
                 );
               }else if(state.registerState?.isLoading==false && state.registerState?.errorMessage!=null){
@@ -263,6 +241,28 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   title: AppLocalizations.of(context)!.failure, 
                   message: state.registerState!.errorMessage!,
                   negActionName: AppLocalizations.of(context)!.cancel,
+                );
+              }
+              if(state.googleState?.isLoading==true){
+                DialogUtils.showLoading(context: context, loadingText: AppLocalizations.of(context)!.loading);
+              }else if(state.googleState?.isLoading==false && state.googleState?.data!=null){
+                DialogUtils.removeLoading(context: context);
+                DialogUtils.showMessage(
+                  context: context,
+                  title: AppLocalizations.of(context)!.success, 
+                  message: AppLocalizations.of(context)!.user_sign_in_success,
+                  posActionName: AppLocalizations.of(context)!.ok,
+                  posAction: () {
+                    Navigator.pushReplacementNamed(context, AppRoutes.home);
+                  },
+                );
+              }else if(state.googleState?.isLoading==false && state.googleState?.errorMessage!=null){
+                DialogUtils.removeLoading(context: context);
+                DialogUtils.showMessage(
+                  context: context,
+                  title: AppLocalizations.of(context)!.failure, 
+                  message: state.googleState!.errorMessage!,
+                  negActionName: AppLocalizations.of(context)!.cancel
                 );
               }
             },

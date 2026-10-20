@@ -1,6 +1,5 @@
 class ResetPasswordResponseEntity {
+  bool? success;
   String? message;
-  String? token;
-  int? code;
-  ResetPasswordResponseEntity({this.message,this.token,this.code});
+  ResetPasswordResponseEntity({this.success,this.message});
 }

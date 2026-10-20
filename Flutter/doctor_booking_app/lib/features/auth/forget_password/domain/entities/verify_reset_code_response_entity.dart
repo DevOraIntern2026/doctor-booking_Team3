@@ -1,6 +1,5 @@
 class VerifyResetCodeResponseEntity {
-  String? status;
+  bool? success;
   String? message;
-  int? code;
-  VerifyResetCodeResponseEntity({this.status,this.message,this.code});
+  VerifyResetCodeResponseEntity({this.success,this.message});
 }

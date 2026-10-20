@@ -15,20 +15,20 @@ class ResetPasswordViewModel extends Cubit<ResetPasswordStates>{
     switch(event){
       
       case ResetPasswordUserEvent():
-        _resetPassword(event.email, event.newPassword);
+        _resetPassword(event.email, event.newPassword,event.confirmNewPassword);
       case TogglePasswordVisibilityEvent():
         _togglePasswordVisibility();
       case ToggleConfirmPasswordVisibilityEvent():
         _toggleConfirmPasswordVisibility();
     }
   }
-  Future<void> _resetPassword(String email,String newPassword)async{
+  Future<void> _resetPassword(String email,String newPassword,String confirmNewPassword)async{
     emit(state.copyWith(
       resetPasswordState: BaseState<ResetPasswordResponseEntity>(
         isLoading: true
       )
     ));
-    final res=await _resetPasswordUseCase.call(ResetPasswordRequestEntity(email: email,newPassword: newPassword));
+    final res=await _resetPasswordUseCase.call(ResetPasswordRequestEntity(email: email,newPassword: newPassword,confirmNewPassword: confirmNewPassword));
     switch(res){
       
       case SuccessResponse<ResetPasswordResponseEntity>():

@@ -15,16 +15,18 @@ class VerifyResetCodeViewModel extends Cubit<VerifyResetCodeStates>{
     switch(event){
       
       case VerifyResetCodeUserEvent():
-       _verifyResetCode(event.resetCode);
+       _verifyResetCode(event.email,event.resetCode);
+      case VerifyResetCodeClearErrorEvent():
+        _clearError();
     }
   }
-  Future<void> _verifyResetCode(String resetCode)async{
+  Future<void> _verifyResetCode(String email,String resetCode)async{
     emit(state.copyWith(
       verifyOtpState: BaseState<VerifyResetCodeResponseEntity>(
         isLoading: true
       )
     ));
-    final res=await _verifyResetCodeUseCase.call(VerifyResetCodeRequestEntity(resetCode: resetCode));
+    final res=await _verifyResetCodeUseCase.call(VerifyResetCodeRequestEntity(email: email,resetCode: resetCode));
     switch(res){
       
       case SuccessResponse<VerifyResetCodeResponseEntity>():
@@ -42,5 +44,15 @@ class VerifyResetCodeViewModel extends Cubit<VerifyResetCodeStates>{
           )
         ));
     }
+  }
+  void _clearError() {
+    if (state.verifyOtpState?.errorMessage == null) return; 
+    emit(state.copyWith(
+      verifyOtpState: BaseState<VerifyResetCodeResponseEntity>(
+        isLoading: false,
+        data: null,
+        errorMessage: null,
+      ),
+    ));
   }
 }

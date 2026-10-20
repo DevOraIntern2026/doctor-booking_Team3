@@ -100,7 +100,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                             child: ElevatedButton(
                               onPressed: () {
                                 if(_formKey.currentState?.validate()==true){
-                                  viewModel.doIntent(ResetPasswordUserEvent(email, passwordController.text));
+                                  viewModel.doIntent(ResetPasswordUserEvent(email, passwordController.text,confirmPasswordController.text));
                                 }
                               }, 
                               child: Text(AppLocalizations.of(context)!.save_password)
@@ -124,8 +124,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                   message: state.resetPasswordState!.data!.message!,
                   posActionName: AppLocalizations.of(context)!.ok,
                   posAction: () {
-                    Navigator.pop(context);
-                    Navigator.pushReplacementNamed(context, AppRoutes.home);
+                    Navigator.pushNamedAndRemoveUntil(context,AppRoutes.login,(route) => false,);
                   },
                 );
               }else if(state.resetPasswordState?.isLoading==false && state.resetPasswordState?.errorMessage!=null){

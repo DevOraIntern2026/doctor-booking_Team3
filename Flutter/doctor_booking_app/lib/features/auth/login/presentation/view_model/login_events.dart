@@ -5,3 +5,4 @@ class LoginUserEvent extends LoginEvents{
   LoginUserEvent(this.email,this.password);
 }
 class TogglePasswordVisibilityEvent extends LoginEvents{}
+class GoogleSigninUserEvent extends LoginEvents{}

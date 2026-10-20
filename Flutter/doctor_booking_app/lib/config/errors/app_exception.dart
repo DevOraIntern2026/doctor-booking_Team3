@@ -16,26 +16,39 @@ class RemoteException extends AppException {
           return const RemoteException(message: 'Connection timeout');
         case DioExceptionType.receiveTimeout:
           return const RemoteException(message: 'Receive timeout');
-        case DioExceptionType.badResponse:
-          return RemoteException(
-            message: 'Bad response: ${e.response?.statusCode} ${e.response?.data['message']}',
-          );
-        case DioExceptionType.connectionError:
-          return RemoteException(message: 'Connection error: ${e.message}');
-        case DioExceptionType.cancel:
-          return const RemoteException(message: 'Request was canceled');
-        case DioExceptionType.unknown:
-          return RemoteException(message: 'Unexpected error: ${e.message}');
         case DioExceptionType.sendTimeout:
           return const RemoteException(message: 'Send timeout');
-        case DioExceptionType.badCertificate:
-          return const RemoteException(message: 'Bad certificate');
         case DioExceptionType.transformTimeout:
           return const RemoteException(message: 'Transform timeout');
+        case DioExceptionType.badCertificate:
+          return const RemoteException(message: 'Bad certificate');
+        case DioExceptionType.cancel:
+          return const RemoteException(message: 'Request was canceled');
+        case DioExceptionType.connectionError:
+          return RemoteException(message: 'Connection error: ${e.message}');
+        case DioExceptionType.unknown:
+          return RemoteException(message: 'Unexpected error: ${e.message}');
+        case DioExceptionType.badResponse:
+          final data = e.response?.data;
+
+          String serverMessage = '';
+          if (data is Map) {
+            serverMessage = (data['message'] ?? data['error'] ?? '').toString();
+          } else if (data is String) {
+            serverMessage = data.length > 200
+                ? '${data.substring(0, 200)}...'
+                : data;
+          }
+
+          final status = e.response?.statusCode;
+          final msg = serverMessage.isNotEmpty
+              ? 'Bad response ($status): $serverMessage'
+              : 'Bad response ($status)';
+
+          return RemoteException(message: msg);
       }
-    } else {
-      return RemoteException(message: 'Unexpected error: ${e.toString()}');
     }
+    return RemoteException(message: 'Unexpected error: ${e.toString()}');
   }
 }
 
