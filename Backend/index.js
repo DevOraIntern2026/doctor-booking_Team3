@@ -16,6 +16,7 @@ import { startAppointmentJobs } from "./jobs/appointmentJobs.js";
 import scheduleRouter from "./routes/scheduleRouter.js";
 import reviewRouter from "./routes/reviewRouter.js";
 import doctorRouter from "./routes/doctorRouter.js";
+import upRouter from "./routes/upRouter.js";
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -25,6 +26,11 @@ app.use(cors());
 app.use(express.json());
 app.use(morgan("dev"));
 
+app.use((req, res, next) => {
+  console.log("Incoming request:", req.method, req.originalUrl);
+  next();
+});
+
 // Invalid JSON body
 app.use((err, req, res, next) => {
   if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
@@ -32,11 +38,15 @@ app.use((err, req, res, next) => {
   }
   next(err);
 });
+
 app.use(express.urlencoded({ extended: true }));
+
 app.use((req, res, next) => {
   if (req.body === undefined) req.body = {};
   next();
 });
+
+// ---------- Health check ----------
 app.get("/health", (req, res) => {
   res.status(200).json({
     status: "ok",
@@ -44,6 +54,7 @@ app.get("/health", (req, res) => {
   });
 });
 
+// Block requests while the database is not connected
 app.use((req, res, next) => {
   if (mongoose.connection.readyState !== 1) {
     return res.status(503).json({
@@ -53,6 +64,7 @@ app.use((req, res, next) => {
   }
   next();
 });
+
 // ---------- Routes ----------
 app.use("/api/auth", authRouter);
 app.use("/api/admin", adminRouter);
@@ -64,11 +76,12 @@ app.use("/api/insurance", insuranceRouter);
 app.use("/api/doctors", reviewRouter);
 app.use("/api/doctors", scheduleRouter);
 app.use("/api/doctors", doctorRouter);
+app.use("/api/up", upRouter);
 
 app.get("/test", (req, res) => {
   res.json({
     success: true,
-    message: "Index works"
+    message: "Index works",
   });
 });
 
@@ -86,9 +99,10 @@ connectDB().then(() => {
   });
 });
 
-
+// ---------- Process-level error handlers ----------
 process.on("unhandledRejection", (err) => {
-  console.error("Unhandled rejection:", err);
+  console.error("Critical Error:", err);
+  process.exit(1);
 });
 
 process.on("uncaughtException", (err) => {

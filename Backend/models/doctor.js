@@ -20,7 +20,7 @@ const doctorSchema = new mongoose.Schema(
     area:                { type: String, trim: true },
     governorate:         { type: String, trim: true },
     rating_count:        { type: Number, default: 0, min: 0 },
-    approval_status: { type: String, enum: ["pending", "accepted", "cancelled"], default: "pending" },
+    approval_status: { type: String, enum: ["pending", "accepted", "cancelled","require_edits"], default: "pending" },
     schedule: {
       working_days: {
         type: [Number], 
@@ -51,28 +51,41 @@ const doctorSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-doctorSchema.pre("validate", function (next) {
+doctorSchema.pre("validate", function () {
   const s = this.schedule;
-  if (!s || !s.working_days || s.working_days.length === 0) return next();
+
+  if (!s || !s.working_days || s.working_days.length === 0) {
+    return;
+  }
 
   if (!s.start_time || !s.end_time) {
-    return next(new Error("schedule start_time and end_time are required when working_days is set"));
+    throw new Error(
+      "schedule start_time and end_time are required when working_days is set"
+    );
   }
+
   if (s.start_time >= s.end_time) {
-    return next(new Error("schedule end_time must be after start_time"));
+    throw new Error("schedule end_time must be after start_time");
   }
+
   if (s.break_start || s.break_end) {
     if (!s.break_start || !s.break_end) {
-      return next(new Error("break_start and break_end must be set together"));
+      throw new Error(
+        "break_start and break_end must be set together"
+      );
     }
+
     if (s.break_start >= s.break_end) {
-      return next(new Error("break_end must be after break_start"));
+      throw new Error("break_end must be after break_start");
     }
-    if (s.break_start < s.start_time || s.break_end > s.end_time) {
-      return next(new Error("break must be inside working hours"));
+
+    if (
+      s.break_start < s.start_time ||
+      s.break_end > s.end_time
+    ) {
+      throw new Error("break must be inside working hours");
     }
   }
-  next();
 });
 
 doctorSchema.index({ speciality_id: 1 });
@@ -80,3 +93,6 @@ doctorSchema.index({ governorate: 1, area: 1 });
 doctorSchema.index({ is_active: 1, rating_average: -1 });
 
 export default mongoose.model("Doctor", doctorSchema);
+
+
+

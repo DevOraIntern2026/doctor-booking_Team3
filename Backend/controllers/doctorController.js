@@ -4,8 +4,148 @@ import {createAdminSchema,} from "../validators/authValidator.js";
 import Dr from "../models/doctor.js";
 import Speciality from "../models/speciality.js";
 
+function hashToken(token) {
+  return crypto.createHash("sha256").update(token).digest("hex");
+}
+
+function renderPage(res, title, message, form = "", status = 200) {
+  return res.status(status).send(`
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>${title}</title>
+      <style>
+        body {
+          font-family: Arial, sans-serif;
+          background: #f4f7fb;
+          padding: 24px;
+          color: #222;
+        }
+        main {
+          max-width: 480px;
+          margin: 50px auto;
+          padding: 28px;
+          background: white;
+          border-radius: 12px;
+        }
+        input, button {
+          width: 100%;
+          box-sizing: border-box;
+          margin-top: 16px;
+          padding: 12px;
+        }
+        button {
+          background: #1769aa;
+          color: white;
+          border: 0;
+          border-radius: 7px;
+          cursor: pointer;
+        }
+      </style>
+    </head>
+    <body>
+      <main>
+        <h2>${title}</h2>
+        <p>${message}</p>
+        ${form}
+      </main>
+    </body>
+    </html>
+  `);
+}
+
+function uploadToCloudinary(buffer) {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      {
+        resource_type: "image",
+        folder: "doctor-documents",
+      },
+      (error, result) => {
+        if (error) return reject(error);
+        resolve(result);
+      }
+    );
+
+    stream.end(buffer);
+  });
+}
 
 
+
+// GET /api/up/doctor-upload?token=...الصفحة اللي هتظهر للدكتور لما يدوس اللينك في الايميل
+export const showDoctorUploadPage = async (req, res) => {
+  try {
+    const { token } = req.query;
+
+    if (typeof token !== "string" || !token) {
+      return renderPage(
+        res,
+        "Invalid link",
+        "The upload link is missing or invalid.",
+        "",
+        400
+      );
+    }
+
+    const request = await RequestEdits.findOne({
+      token_hash: hashToken(token),
+      expires_at: { $gt: new Date() },
+    }).select("+token_hash +expires_at");
+
+    if (!request) {
+      return renderPage(
+        res,
+        "Link expired",
+        "This link is invalid, expired, or has already been used.",
+        "",
+        410
+      );
+    }
+
+    
+    const form = `
+      <form
+        action="/api/up/doctor-upload?token=${encodeURIComponent(token)}"
+        method="POST"
+        enctype="multipart/form-data"
+      >
+        <label for="avatar">
+          Choose an image (JPG, PNG, WEBP — max 2 MB)
+        </label>
+
+        <input
+          id="avatar"
+          type="file"
+          name="avatar"
+          accept="image/jpeg,image/png,image/webp"
+          required
+        >
+
+        <button type="submit">Upload</button>
+      </form>
+    `;
+
+    return renderPage(
+      res,
+      "Upload requested document",
+      "Choose the requested image, then click Upload.",
+      form
+    );
+  } catch (error) {
+    console.error("Show upload page error:", error);
+
+    return renderPage(
+      res,
+      "Error",
+      "Something went wrong. Please try again later.",
+      "",
+      500
+    );
+  }
+};
 
 export const createDoctor = async (req, res, next) => {
   try {
@@ -142,10 +282,6 @@ export const createDoctor = async (req, res, next) => {
     next(err);
   }
 };
-
-
-
-
 //for patients:
 
 export const getacceptedDoctors = async (req, res, next) => {
@@ -240,8 +376,6 @@ export const getacceptedDoctors = async (req, res, next) => {
   }
 };
 
-
-
 export const getDoctorById = async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -272,8 +406,6 @@ export const getDoctorById = async (req, res, next) => {
     next(err);
   }
 };
-
-
 export const getDoctoravailability = async (req, res, next) => {
   try {
     const { id } = req.params;

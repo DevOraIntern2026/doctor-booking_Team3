@@ -1,41 +1,51 @@
 import axios from 'axios';
 import Patient from '../models/user.js';
 const aiUrl = process.env.AI_SERVICE_URL 
+
+
+import { Client } from "@gradio/client";
+
 export const chatWithAI = async (req, res, next) => {
-    try {
-        const { message } = req.body;
-        
-        const patientId = req.user?.id || req.body.patientId; 
+  try {
+    const { message } = req.body;
+   
 
-        if (!patientId) {
-            console.log(" Error: No Patient ID found in request");
-            return res.status(400).json({ success: false, message: "User not authenticated" });
-        }
-        const patient = await Patient.findById(patientId);
-        
+    if (typeof message !== "string" || !message.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Please enter a message",
+      });
+    }
 
-        const contextForAI = `Patient Symptoms: ${message}`;
+   
 
-        console.log(" Sending to Python:", contextForAI);
+    const aiUrl = process.env.AI_SERVICE_URL || "https://noor8noor-health-care-services-mlbiobert-aimodel-nlp.hf.space";
 
-        const aiResponse = await axios.post(`${aiUrl}/classify`, {
-    text: contextForAI
+    const client = await Client.connect(aiUrl);
+    
+    const result = await client.predict("/predict", [
+      message.trim()
+    ]);
+    const rawReply = result.data;
+// If result.data is an array, grab the first element
+const textReply = Array.isArray(rawReply) ? rawReply[0] : rawReply;
+
+return res.status(200).json({
+  success: true,
+  reply: textReply 
 });
 
-        console.log(" Python responded:", aiResponse.data);
+    //return res.status(200).json({
+      //success: true,
+      //reply: result.data, // النتيجة الراجعة من النموذج});
 
-        res.status(200).json({
-            success: true,
-            ...aiResponse.data
-        });
+  } catch (error) {
+    console.error("AI error:", error.message);
 
-    } catch (error) {
-        console.log("THE REAL ERROR IS:", error.code || "UNKNOWN", error.message);
-        
-        next({
-            message: "AI Classification Service is temporarily unavailable",
-            statusCode: 503,
-            originalError: error.message
-        });
-    }
+    return res.status(503).json({
+      success: false,
+      message: "AI service is temporarily unavailable",
+      error: error.message,
+    });
+  }
 };
