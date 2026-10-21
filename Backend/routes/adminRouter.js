@@ -32,7 +32,7 @@ import{getReceivedMessages
 
 
 const router = Router();
-
+router.use(protect, authorize('admin')); 
 
 
 router.get("/mainsearch",globalSearch)

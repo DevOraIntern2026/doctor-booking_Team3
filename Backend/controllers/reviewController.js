@@ -7,7 +7,8 @@ import { listReviewsSchema, addReviewSchema } from "../validators/reviewValidato
 
 const refreshDoctorRating = async (doctorId) => {
   const [stats] = await Review.aggregate([
-    { $match: { doctor_id: doctorId } },
+    // Hidden reviews (is_visible: false) are excluded from the rating
+    { $match: { doctor_id: doctorId, is_visible: { $ne: false } } },
     { $group: { _id: "$doctor_id", avg: { $avg: "$rating" }, count: { $sum: 1 } } },
   ]);
   const rating_average = stats ? Math.round(stats.avg * 10) / 10 : 0;
@@ -41,14 +42,17 @@ export const getDoctorReviews = async (req, res, next) => {
       return next({ message: "Doctor not found", statusCode: 404 });
     }
 
+    // Patients only see visible reviews (old reviews without the field count as visible)
+    const filter = { doctor_id: id, is_visible: { $ne: false } };
+
     const [items, total] = await Promise.all([
-      Review.find({ doctor_id: id })
+      Review.find(filter)
         .sort({ created_at: -1 })
         .skip((page - 1) * limit)
         .limit(limit)
         .populate("patient_id", "full_name")
         .lean(),
-      Review.countDocuments({ doctor_id: id }),
+      Review.countDocuments(filter),
     ]);
 
     res.status(200).json({
