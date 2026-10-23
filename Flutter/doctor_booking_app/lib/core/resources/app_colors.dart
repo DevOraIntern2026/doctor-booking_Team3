@@ -22,4 +22,5 @@ abstract class AppColors {
   static const Color googleButBlackColor=Color(0xFF000000);
   static const Color pinputBgWhiteColor=Color(0XFFFFFFFF);
   static const Color pinputBgErrColor=Color(0XFFF7E6E9);
+  static const Color activeBgNavBarColor=Color(0XFFE6EEF9);
 }

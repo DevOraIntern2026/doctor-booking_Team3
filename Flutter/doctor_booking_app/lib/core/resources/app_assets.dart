@@ -6,4 +6,8 @@ abstract class AppAssets {
   static const String onboarding3 ='assets/images/onboarding_3.png';
   static const String logo='assets/images/logo.png';
   static const String googleIcon='assets/images/google_icon.png';
+  static const String homeIcon='assets/images/home-icon.png';
+  static const String doctorsIcon='assets/images/doctor-icon.png';
+  static const String appointmentsIcon='assets/images/calendar-icon.png';
+  static const String profileIcon='assets/images/profile-icon.png';
 }
