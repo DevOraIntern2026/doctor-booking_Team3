@@ -54,5 +54,9 @@
     "label_new_password":"كلمه المرور الجديده",
     "hint_new_password":"ادخل كلمه المرور الجديدة",
     "hint_confirm_new_password":"اعد ادخال كلمه المرور الجديده",
-    "save_password":"حفظ كلمه المرور"
+    "save_password":"حفظ كلمه المرور",
+    "home":"الرئيسية",
+    "doctors":"الأطباء",
+    "appointments":"المواعيد",
+    "profile":"حسابى"
 }
