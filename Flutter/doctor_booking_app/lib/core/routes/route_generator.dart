@@ -1,12 +1,14 @@
 import 'package:doctor_booking_app/core/routes/app_routes.dart';
+import 'package:doctor_booking_app/features/auth/login/presentation/views/screens/login_screen.dart';
 import 'package:doctor_booking_app/features/on_boarding/views/screens/on_boarding_screen.dart';
 import 'package:doctor_booking_app/features/splash/splash_screen.dart';
 import 'package:flutter/material.dart';
 
 class RouteGenerator {
+
   static Route<dynamic> getRoutes(RouteSettings settings){
-    switch(settings.name){
-       case AppRoutes.onBoarding:
+    switch (settings.name) {
+      case AppRoutes.onBoarding:
         return MaterialPageRoute(builder: (context) => const OnBoardingScreen(),);  
        case AppRoutes.splash:
         return MaterialPageRoute(
@@ -14,8 +16,18 @@ class RouteGenerator {
             isFirstTime: true,
             isLoggedIn: false,
           ),
+       );
+      case AppRoutes.onBoarding:
+        return MaterialPageRoute(
+          builder: (context) => const OnBoardingScreen(),
         );
-       default:
+
+      case AppRoutes.login:
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (context) => const LoginScreen(),
+        );
+      default:
         return unDefinedRoute();
 
     }
