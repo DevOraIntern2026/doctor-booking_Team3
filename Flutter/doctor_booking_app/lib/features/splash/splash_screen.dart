@@ -31,7 +31,7 @@ class _SplashScreenState extends State<SplashScreen> {
 	}
 
 	Future<void> _resolveNextScreen() async {
-		await Future<void>.delayed(const Duration(seconds: 60));
+		await Future<void>.delayed(const Duration(seconds: 3));
 
 		String destination;
 		if (widget.isFirstTime) {
@@ -65,7 +65,7 @@ class _SplashScreenState extends State<SplashScreen> {
 					child: CustomPaint(
 						child: Center(
 							child: Image.asset(
-								AppImages.appLogoWithSlogan,
+								AppAssets.appLogoWithSlogan,
 								width: 300,
 								height: 300,
 								fit: BoxFit.contain,

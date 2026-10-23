@@ -1,5 +1,5 @@
 abstract class ApiEndPoints {
-  static const String baseUrl='https://wok-squirt-occupancy.ngrok-free.dev/api/';
+  static const String baseUrl='https://vercel-hospital-management-system.vercel.app/api/';
   static const String signUp='auth/register';
   static const String login='auth/login';
   static const String forgotPassword='auth/forgot-password';
