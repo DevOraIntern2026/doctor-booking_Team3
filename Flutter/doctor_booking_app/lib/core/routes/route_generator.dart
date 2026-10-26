@@ -14,10 +14,7 @@ class RouteGenerator {
     switch(settings.name){
        case AppRoutes.splash:
         return MaterialPageRoute(
-          builder: (context) => const SplashScreen(
-            isFirstTime: true,
-            isLoggedIn: false,
-          ),
+          builder: (context) => const SplashScreen(),
        );
        case AppRoutes.onBoarding:
         return MaterialPageRoute(builder: (context) => const OnBoardingScreen(),); 

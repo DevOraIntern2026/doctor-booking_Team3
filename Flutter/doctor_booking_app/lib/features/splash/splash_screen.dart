@@ -1,3 +1,5 @@
+import 'package:doctor_booking_app/config/caching_module/secure_storage_service.dart';
+import 'package:doctor_booking_app/config/di/di.dart';
 import 'package:doctor_booking_app/core/resources/app_assets.dart';
 import 'package:doctor_booking_app/core/routes/app_routes.dart';
 import 'package:flutter/material.dart';
@@ -8,13 +10,7 @@ import 'package:doctor_booking_app/core/resources/app_colors.dart';
 class SplashScreen extends StatefulWidget {
 	const SplashScreen({
 		super.key,
-		required this.isFirstTime,
-		required this.isLoggedIn,
-
 	});
-
-	final bool isFirstTime;
-	final bool isLoggedIn;
 	final String onboarding = AppRoutes.onBoarding;
 	final String home = AppRoutes.home;
 	final String login = AppRoutes.login;
@@ -32,11 +28,14 @@ class _SplashScreenState extends State<SplashScreen> {
 
 	Future<void> _resolveNextScreen() async {
 		await Future<void>.delayed(const Duration(seconds: 3));
-
+    final secureStorage = getIt<SecureStorageService>();
+    final isFirstTime = await secureStorage.isFirstTime();
+    final token = await secureStorage.getToken();
+    final isLoggedIn = token != null && token.isNotEmpty;
 		String destination;
-		if (widget.isFirstTime) {
+		if (isFirstTime) {
 			destination = widget.onboarding;
-		} else if (widget.isLoggedIn) {
+		} else if (isLoggedIn) {
 			destination = widget.home;
 		} else {
 			destination = widget.login;
