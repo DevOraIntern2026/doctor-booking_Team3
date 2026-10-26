@@ -1,3 +1,5 @@
+import 'package:doctor_booking_app/config/caching_module/secure_storage_service.dart';
+import 'package:doctor_booking_app/config/di/di.dart';
 import 'package:doctor_booking_app/core/resources/app_assets.dart';
 import 'package:doctor_booking_app/features/on_boarding/data/models/onboarding_model.dart';
 import 'package:doctor_booking_app/features/on_boarding/views/widgets/onboarding_page.dart';
@@ -19,7 +21,10 @@ class _OnBoardingScreenState extends State<OnBoardingScreen> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
 
-  void _finishOnboarding() {
+  void _finishOnboarding() async {
+    final secureStorage = getIt<SecureStorageService>();
+    await secureStorage.setOnboardingSeen(); 
+    if (!mounted) return;
     Navigator.of(context).pushReplacementNamed(AppRoutes.login);
   }
 
