@@ -91,15 +91,15 @@ class AppTheme {
       hintStyle: GoogleFonts.cairo(color: AppColors.greyColor,fontWeight: FontWeight.w500,fontSize: 12),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: AppColors.greyColor,width: 1.5)
+        borderSide: BorderSide(color: AppColors.lightGreyColor,width: 1.5)
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: AppColors.greyColor,width: 1.5)
+        borderSide: BorderSide(color: AppColors.lightGreyColor,width: 1.5)
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: AppColors.greyColor,width: 1.5)
+        borderSide: BorderSide(color: AppColors.lightGreyColor,width: 1.5)
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
