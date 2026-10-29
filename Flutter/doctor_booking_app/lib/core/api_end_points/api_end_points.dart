@@ -6,4 +6,7 @@ abstract class ApiEndPoints {
   static const String verifyEmail='auth/verify-email';
   static const String resetPassword='auth/reset-password';
   static const String googleLogin='auth/google-login';
+  static const String availableDoctors='doctors';
+  static const String getProfile='user/get-profile';
+  static const String getSpecialities='doctors/allspecialities';
 }

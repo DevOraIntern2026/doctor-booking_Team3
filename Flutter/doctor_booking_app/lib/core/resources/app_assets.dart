@@ -10,4 +10,6 @@ abstract class AppAssets {
   static const String doctorsIcon='assets/images/doctor-icon.png';
   static const String appointmentsIcon='assets/images/calendar-icon.png';
   static const String profileIcon='assets/images/profile-icon.png';
+  static const String nabdaImage='assets/images/nabda-image.png';
+  static const String ratingIcon='assets/images/star.png';
 }
