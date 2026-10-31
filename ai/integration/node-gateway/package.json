@@ -1,0 +1,8 @@
+{
+  "name": "devora-ai-gateway-patch",
+  "private": true,
+  "description": "Drop-in aiController.js for the backend, with tests against a mock AI service.",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test" }
+}
