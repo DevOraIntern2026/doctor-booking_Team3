@@ -16,7 +16,8 @@ React Native app ──JWT──▶ Vercel backend /api/ai/chat ──Modal toke
 | Tests | `tests/ai.test.js` (`npm test`) |
 | Postman | `postman/backend/` |
 
-`controllers/OLDaiController.js` (Hugging Face / Gradio) is no longer imported anywhere.
+The previous Hugging Face / Gradio client and its `@gradio/client` dependency are removed.
+`DEVORA_AI_URL` is the only upstream setting. `AI_SERVICE_URL` and `MYAI_SERVICE_URL` are no longer read.
 
 ## Endpoints
 
@@ -150,6 +151,9 @@ If `DEVORA_AI_URL` or `DEVORA_AI_TOKEN` is missing, every valid AI request retur
 1. Vercel → project → **Settings → Environment Variables**: add `DEVORA_AI_URL` and
    `DEVORA_AI_TOKEN` (mark the token **Sensitive**). Optionally add `DEVORA_AI_WAIT_MS`.
    Select **Production** and **Preview** (and Development if you use `vercel dev`).
+   Also check `BACKEND_URL` there: it must be
+   `https://vercel-hospital-management-system.vercel.app` (used in doctor upload links). Local
+   `.env` keeps `http://localhost:3000`. Delete `AI_SERVICE_URL` / `MYAI_SERVICE_URL` if present.
 2. **Redeploy**: environment changes apply only to new deployments.
 3. **Timeout check.** In Settings → Functions, confirm the function max duration. With Fluid
    compute (the default for newer projects) it is 300 s and `DEVORA_AI_WAIT_MS=25000` is fine.
@@ -176,8 +180,9 @@ npm test         # mock Modal, stubbed DB: no MongoDB, no GPU
 JWT (missing, invalid, expired, wrong secret, revoked, Modal token misused as a JWT), body
 validation, missing config, Modal 401/500/503, network errors, timeouts, immediate emergencies,
 pending jobs, polling, failed and expired jobs, cross-user isolation, field filtering, rate
-limits and log privacy. `tests/app.test.js` (Vercel entry point only) covers route mounting in
-`index.js`, database outages and malformed JSON.
+limits and log privacy. `tests/app.test.js` covers route mounting in `index.js`, database
+outages and malformed JSON. It exists only where `index.js` is the Vercel entry point
+(`export default app`), so it isn't on branches whose `index.js` always calls `listen()`.
 
 ### Postman
 
