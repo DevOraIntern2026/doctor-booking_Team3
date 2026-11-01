@@ -152,8 +152,9 @@ If `DEVORA_AI_URL` or `DEVORA_AI_TOKEN` is missing, every valid AI request retur
    `DEVORA_AI_TOKEN` (mark the token **Sensitive**). Optionally add `DEVORA_AI_WAIT_MS`.
    Select **Production** and **Preview** (and Development if you use `vercel dev`).
    Also check `BACKEND_URL` there: it must be
-   `https://vercel-hospital-management-system.vercel.app` (used in doctor upload links). Local
-   `.env` keeps `http://localhost:3000`. Delete `AI_SERVICE_URL` / `MYAI_SERVICE_URL` if present.
+   `https://vercel-hospital-management-system.vercel.app/api/up`. The doctor edit-request email
+   links to `${BACKEND_URL}/doctor-upload`, and that route is mounted under `/api/up`. Local
+   `.env` uses `http://localhost:3000/api/up`. Delete `AI_SERVICE_URL` / `MYAI_SERVICE_URL` if present.
 2. **Redeploy**: environment changes apply only to new deployments.
 3. **Timeout check.** In Settings → Functions, confirm the function max duration. With Fluid
    compute (the default for newer projects) it is 300 s and `DEVORA_AI_WAIT_MS=25000` is fine.
