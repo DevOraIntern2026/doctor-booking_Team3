@@ -9,4 +9,5 @@ abstract class ApiEndPoints {
   static const String availableDoctors='doctors';
   static const String getProfile='user/get-profile';
   static const String getSpecialities='doctors/allspecialities';
+  static const String getUserAppointments='user/appointments';
 }
