@@ -29,4 +29,7 @@ abstract class AppColors {
   static const Color infoIconGreenColor=Color(0XFF2E9A93);
   static const Color lightShadyBgGreenColor=Color(0XFFEDFAED);
   static const Color successColor=Color(0XFF47CA4C);
+  static const Color tabGreyColor=Color(0XFF5C6578);
+  static const Color statusTextGreyColor=Color(0XFF949494);
+  static const Color statusGreyBgColor=Color(0XFFF6F6F6);
 }
