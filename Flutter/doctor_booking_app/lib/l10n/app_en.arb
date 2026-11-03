@@ -102,5 +102,6 @@
     "add_to_calendar":"Add to calendar",
     "show_clinic_location":"Show Clinic Location",
     "cancel_appointment":"Cancel Appointment",
-    "cancellation_hint":"To cancel, it is best to contact the clinic directly at least 24 hours before the appointment."
+    "cancellation_hint":"To cancel, it is best to contact the clinic directly at least 24 hours before the appointment.",
+    "re_login":"Re Login"
 }

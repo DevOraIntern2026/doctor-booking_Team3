@@ -4,6 +4,9 @@ import 'package:doctor_booking_app/features/appointments_tab/presentation/view_m
 import 'package:doctor_booking_app/features/appointments_tab/presentation/view_model/appointments_tab_states.dart';
 import 'package:doctor_booking_app/features/appointments_tab/presentation/view_model/appointments_view_model.dart';
 import 'package:doctor_booking_app/features/appointments_tab/presentation/views/widgets/appointment_card.dart';
+import 'package:doctor_booking_app/features/home/presentation/view_model/home_events.dart';
+import 'package:doctor_booking_app/features/home/presentation/view_model/home_states.dart';
+import 'package:doctor_booking_app/features/home/presentation/view_model/home_view_model.dart';
 import 'package:doctor_booking_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -99,9 +102,9 @@ class _AppointmentsTabState extends State<AppointmentsTab> {
                           width:double.infinity,
                           child: ElevatedButton(
                             onPressed: () {
-                              
+                              context.read<HomeViewModel>().doIntent(ChangeTabEvent(AppTab.doctors));
                             },
-                            child: Text(AppLocalizations.of(context)!.book_your_first_appointment,),
+                            child: Text(isUpcomingTab?AppLocalizations.of(context)!.book_an_appontment:AppLocalizations.of(context)!.book_your_first_appointment,),
                           ),
                         )
                       ]

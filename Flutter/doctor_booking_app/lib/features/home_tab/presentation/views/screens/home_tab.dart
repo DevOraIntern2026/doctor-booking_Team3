@@ -1,6 +1,10 @@
 import 'package:doctor_booking_app/config/di/di.dart';
 import 'package:doctor_booking_app/core/resources/app_assets.dart';
 import 'package:doctor_booking_app/core/resources/app_colors.dart';
+import 'package:doctor_booking_app/core/routes/app_routes.dart';
+import 'package:doctor_booking_app/features/home/presentation/view_model/home_events.dart';
+import 'package:doctor_booking_app/features/home/presentation/view_model/home_states.dart';
+import 'package:doctor_booking_app/features/home/presentation/view_model/home_view_model.dart';
 import 'package:doctor_booking_app/features/home_tab/presentation/view_model/home_tab_events.dart';
 import 'package:doctor_booking_app/features/home_tab/presentation/view_model/home_tab_states.dart';
 import 'package:doctor_booking_app/features/home_tab/presentation/view_model/home_tab_view_model.dart';
@@ -233,7 +237,9 @@ class _HomeTabState extends State<HomeTab> {
                   children: [
                     Text(AppLocalizations.of(context)!.available_doctors, style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
                     TextButton(
-                      onPressed: () {}, 
+                      onPressed: () {
+                        context.read<HomeViewModel>().doIntent(ChangeTabEvent(AppTab.doctors));
+                      }, 
                       child: Text(AppLocalizations.of(context)!.view_all, style: Theme.of(context).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w400))
                     ),
                   ],
@@ -264,8 +270,23 @@ class _HomeTabState extends State<HomeTab> {
                     return const SizedBox.shrink();
                   },
                 ),
-                
                 SizedBox(height: 0.05 * height),
+                BlocBuilder<HomeTabViewModel,HomeTabStates>(
+                  builder: (context, state) {
+                    if(state.userProfileState?.errorMessage!=null){
+                      return SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: () {
+                            Navigator.pushReplacementNamed(context, AppRoutes.login);
+                          }, 
+                          child: Text(AppLocalizations.of(context)!.re_login)
+                        ),
+                      );
+                    }
+                    return const SizedBox.shrink();
+                  },
+                )
               ],
             ),
           ),
