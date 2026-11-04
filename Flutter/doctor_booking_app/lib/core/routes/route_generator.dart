@@ -4,6 +4,7 @@ import 'package:doctor_booking_app/features/auth/forget_password/presentation/fo
 import 'package:doctor_booking_app/features/auth/forget_password/presentation/reset_password/views/screens/reset_password_screen.dart';
 import 'package:doctor_booking_app/features/auth/forget_password/presentation/verify_otp/views/screens/verify_reset_code_screen.dart';
 import 'package:doctor_booking_app/features/auth/register/presentation/views/screens/register_screen.dart';
+import 'package:doctor_booking_app/features/doctor_profile/presentation/views/screens/doctor_profile_screen.dart';
 import 'package:doctor_booking_app/features/home/presentation/views/screens/home_screen.dart';
 import 'package:doctor_booking_app/features/on_boarding/views/screens/on_boarding_screen.dart';
 import 'package:doctor_booking_app/features/splash/splash_screen.dart';
@@ -29,7 +30,13 @@ class RouteGenerator {
        case AppRoutes.resetPassword:
         return MaterialPageRoute(builder: (context) => const ResetPasswordScreen(),settings: settings);
        case AppRoutes.home:
-        return MaterialPageRoute(builder: (context) => const HomeScreen(),);  
+        return MaterialPageRoute(builder: (context) => const HomeScreen(),);
+      case AppRoutes.doctorProfile:
+        final doctorId = settings.arguments;
+        if(doctorId is! String || doctorId.trim().isEmpty){
+          return unDefinedRoute();
+        }
+        return MaterialPageRoute(builder: (_) => DoctorProfileScreen(doctorId: doctorId));
        default:
         return unDefinedRoute();
 
