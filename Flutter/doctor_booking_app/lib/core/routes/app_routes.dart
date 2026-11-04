@@ -7,5 +7,6 @@ abstract class AppRoutes {
   static const String forgetPassword='/forget_password';
   static const String verifyOtp='/verify_otp';
   static const String resetPassword='/reset_password';
+  static const String doctorProfile = '/doctor-profile';
   static const String appointmentDetails='/appointment_details';
 }
