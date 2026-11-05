@@ -68,6 +68,7 @@ class _SplashScreenState extends State<SplashScreen> {
 								width: 300,
 								height: 300,
 								fit: BoxFit.contain,
+								// ignore: unnecessary_underscores
 								errorBuilder: (_, __, ___) => const Icon(
 									Icons.medical_services_rounded,
 									size: 112,

@@ -4,12 +4,14 @@ import 'dart:ui';
 
 import 'package:doctor_booking_app/core/resources/app_assets.dart';
 import 'package:doctor_booking_app/core/resources/app_colors.dart';
+import 'package:doctor_booking_app/core/routes/app_routes.dart';
 import 'package:doctor_booking_app/features/home_tab/domain/entities/doctor_entity.dart';
 import 'package:doctor_booking_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 class DoctorCard extends StatelessWidget {
   final DoctorEntity doctorEntity;
+
   const DoctorCard({super.key, required this.doctorEntity});
 
   @override
@@ -17,8 +19,8 @@ class DoctorCard extends StatelessWidget {
     var width = MediaQuery.sizeOf(context).width;
     var height = MediaQuery.sizeOf(context).height;
     return Container(
-      width: 0.9*width,
-      height: 0.4*height,
+      width: 0.9 * width,
+      height: 0.4 * height,
       padding: EdgeInsets.symmetric(
         horizontal: 0.04 * width,
         vertical: 0.02 * height,
@@ -28,7 +30,7 @@ class DoctorCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(0.03 * width),
         border: Border.all(color: AppColors.lightGreyColor),
       ),
-            child: Stack(
+      child: Stack(
         fit: StackFit.expand,
         children: [
           Image.network(doctorEntity.image!, fit: BoxFit.cover),
@@ -54,7 +56,9 @@ class DoctorCard extends StatelessWidget {
                       SizedBox(width: 4),
                       Text(
                         doctorEntity.rating.toString(),
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: 12),
+                        style: Theme.of(
+                          context,
+                        ).textTheme.bodyMedium?.copyWith(fontSize: 12),
                       ),
                     ],
                   ),
@@ -106,28 +110,29 @@ class DoctorCard extends StatelessWidget {
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [
-                        AppColors.pinputBgWhiteColor.withOpacity(0.0), 
-                        AppColors.pinputBgWhiteColor.withOpacity(0.5), 
-                        AppColors.pinputBgWhiteColor.withOpacity(0.5), 
+                        AppColors.pinputBgWhiteColor.withOpacity(0.0),
+                        AppColors.pinputBgWhiteColor.withOpacity(0.5),
+                        AppColors.pinputBgWhiteColor.withOpacity(0.5),
                       ],
                       stops: const [0.0, 0.4, 1.0],
                     ),
                   ),
                   padding: EdgeInsets.only(
-                    top: 0.06 * height, 
+                    top: 0.06 * height,
                     bottom: 0.02 * height,
                     left: 0.04 * width,
                     right: 0.04 * width,
                   ),
                   child: Column(
-                    mainAxisSize: MainAxisSize.min, 
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
                         doctorEntity.name!,
-                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          color: AppColors.blackColor,
-                          fontSize: 14,
-                        ),
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(
+                              color: AppColors.blackColor,
+                              fontSize: 14,
+                            ),
                       ),
                       SizedBox(height: 0.01 * height),
                       Container(
@@ -141,29 +146,35 @@ class DoctorCard extends StatelessWidget {
                         ),
                         child: Text(
                           doctorEntity.title!,
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w400,
-                          ),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w400,
+                              ),
                         ),
                       ),
                       SizedBox(height: 0.01 * height),
-                      
-                      
+
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Expanded(
                             child: Row(
                               children: [
-                                Icon(Icons.access_time, color: AppColors.greyColor),
+                                Icon(
+                                  Icons.access_time,
+                                  color: AppColors.greyColor,
+                                ),
                                 SizedBox(width: 3),
                                 Text(
-                                  AppLocalizations.of(context)!.temp_static_first_meeting,
-                                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                                    color: AppColors.greyColor,
-                                    fontWeight: FontWeight.w400,
-                                  ),
+                                  AppLocalizations.of(
+                                    context,
+                                  )!.temp_static_first_meeting,
+                                  style: Theme.of(context).textTheme.labelMedium
+                                      ?.copyWith(
+                                        color: AppColors.greyColor,
+                                        fontWeight: FontWeight.w400,
+                                      ),
                                 ),
                               ],
                             ),
@@ -172,13 +183,17 @@ class DoctorCard extends StatelessWidget {
                           Expanded(
                             child: Row(
                               children: [
-                                Icon(Icons.location_on_outlined, color: AppColors.greyColor),
+                                Icon(
+                                  Icons.location_on_outlined,
+                                  color: AppColors.greyColor,
+                                ),
                                 Text(
                                   doctorEntity.governorate!,
-                                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                                    color: AppColors.greyColor,
-                                    fontWeight: FontWeight.w400,
-                                  ),
+                                  style: Theme.of(context).textTheme.labelMedium
+                                      ?.copyWith(
+                                        color: AppColors.greyColor,
+                                        fontWeight: FontWeight.w400,
+                                      ),
                                 ),
                               ],
                             ),
@@ -188,7 +203,9 @@ class DoctorCard extends StatelessWidget {
                       SizedBox(height: 0.01 * height),
                       Text(
                         '${AppLocalizations.of(context)!.starts_from} ${doctorEntity.consultationFee} ${AppLocalizations.of(context)!.egp}',
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: 14),
+                        style: Theme.of(
+                          context,
+                        ).textTheme.bodyMedium?.copyWith(fontSize: 14),
                       ),
                       SizedBox(height: 0.01 * height),
                       Row(
@@ -203,12 +220,20 @@ class DoctorCard extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(9),
                                 ),
                               ),
-                              onPressed: () {},
+                              onPressed:
+                                  doctorEntity.doctorId == null ||
+                                      doctorEntity.doctorId!.trim().isEmpty
+                                  ? null
+                                  : () {
+                                      Navigator.of(context).pushNamed(
+                                        AppRoutes.doctorProfile,
+                                        arguments: doctorEntity.doctorId,
+                                      );
+                                    },
                               child: Text(
                                 AppLocalizations.of(context)!.show_profile,
-                                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                                  fontWeight: FontWeight.w500,
-                                ),
+                                style: Theme.of(context).textTheme.labelMedium
+                                    ?.copyWith(fontWeight: FontWeight.w500),
                               ),
                             ),
                           ),
@@ -226,9 +251,10 @@ class DoctorCard extends StatelessWidget {
                               onPressed: () {},
                               child: Text(
                                 AppLocalizations.of(context)!.quick_booking,
-                                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                  color: AppColors.pinputBgWhiteColor,
-                                ),
+                                style: Theme.of(context).textTheme.labelSmall
+                                    ?.copyWith(
+                                      color: AppColors.pinputBgWhiteColor,
+                                    ),
                               ),
                             ),
                           ),

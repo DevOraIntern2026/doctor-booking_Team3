@@ -23,6 +23,8 @@ abstract class AppColors {
   static const Color pinputBgWhiteColor=Color(0XFFFFFFFF);
   static const Color pinputBgErrColor=Color(0XFFF7E6E9);
   static const Color activeBgNavBarColor=Color(0XFFE6EEF9);
+  static const Color backgroundColor=Color.fromARGB(255, 237, 245, 255);
+  static const Color borderColor = Color(0xFFFCFCFC);
   static const Color darkBorderGreenColor=Color(0XFF39C0B8);
   static const Color lightBgGreenColor=Color(0XFFE1F6F4);
   static const Color shadyBgGreenColor=Color(0XFFC2EBE9);
