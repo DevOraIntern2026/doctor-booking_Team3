@@ -103,5 +103,11 @@
     "show_clinic_location":"Show Clinic Location",
     "cancel_appointment":"Cancel Appointment",
     "cancellation_hint":"To cancel, it is best to contact the clinic directly at least 24 hours before the appointment.",
-    "re_login":"Re Login"
+    "re_login":"Re Login",
+    "managing_data":"Managing your data",
+    "my_data":"My data",
+    "my_medical_insurance":"My Medical Insurance",
+    "help_and_support":"Help and Support",
+    "privacy_and_terms":"Privacy and Terms of Use",
+    "logout":"Logout"
 }
