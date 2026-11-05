@@ -6,4 +6,15 @@ abstract class ApiEndPoints {
   static const String verifyEmail='auth/verify-email';
   static const String resetPassword='auth/reset-password';
   static const String googleLogin='auth/google-login';
+  // كل التخصصات
+  static const String specialities='doctors/allspecialities';
+  // اسم قديم لنفس الـ endpoint (مستخدم في CategoriesCubit)
+  static const String categories=specialities;
+  // البحث بالاسم أو التخصص أو الإيميل
+  static const String searchDoctors='doctors/mainsearch';
+  // ليستة كل الأطباء
+  static const String doctors='doctors';
+  // المساعد الذكي: POST بالرسالة بيرجع job_id، وGET على ai/chat/{job_id} لحد ما يخلص
+  static const String aiChat='ai/chat';
+  static String aiChatJob(String jobId)=>'$aiChat/$jobId';
 }

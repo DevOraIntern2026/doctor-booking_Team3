@@ -58,5 +58,20 @@
     "home":"الرئيسية",
     "doctors":"الأطباء",
     "appointments":"المواعيد",
-    "profile":"حسابى"
+    "profile":"حسابى",
+    "specialty_rheumatology":"الروماتيزم",
+    "specialty_pulmonology":"الأمراض الصدرية",
+    "specialty_psychiatry":"النفسي",
+    "specialty_endocrinology":"الغدد الصماء",
+    "specialty_urology":"المسالك البولية",
+    "specialty_ent":"الأنف والأذن",
+    "specialty_obstetrics_gynecology":"النساء والتوليد",
+    "specialty_neurology":"المخ والأعصاب",
+    "specialty_ophthalmology":"العيون",
+    "specialty_dermatology":"الجلدية",
+    "specialty_orthopedics":"العظام",
+    "specialty_pediatrics":"الأطفال",
+    "specialty_gastroenterology":"الجهاز الهضمي",
+    "specialty_dentistry":"الأسنان",
+    "specialty_cardiology":"القلب"
 }

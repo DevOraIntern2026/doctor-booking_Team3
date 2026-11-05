@@ -58,5 +58,20 @@
     "home": "Home",
     "doctors": "Doctors",
     "appointments": "Appointments",
-    "profile": "Profile"
+    "profile": "Profile",
+    "specialty_rheumatology": "Rheumatology",
+    "specialty_pulmonology": "Pulmonology",
+    "specialty_psychiatry": "Psychiatry",
+    "specialty_endocrinology": "Endocrinology",
+    "specialty_urology": "Urology",
+    "specialty_ent": "ENT",
+    "specialty_obstetrics_gynecology": "Obstetrics & Gynecology",
+    "specialty_neurology": "Neurology",
+    "specialty_ophthalmology": "Ophthalmology",
+    "specialty_dermatology": "Dermatology",
+    "specialty_orthopedics": "Orthopedics",
+    "specialty_pediatrics": "Pediatrics",
+    "specialty_gastroenterology": "Gastroenterology",
+    "specialty_dentistry": "Dentistry",
+    "specialty_cardiology": "Cardiology"
 }

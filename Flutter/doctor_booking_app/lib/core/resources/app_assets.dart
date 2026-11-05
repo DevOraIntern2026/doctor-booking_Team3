@@ -10,4 +10,20 @@ abstract class AppAssets {
   static const String doctorsIcon='assets/images/doctor-icon.png';
   static const String appointmentsIcon='assets/images/calendar-icon.png';
   static const String profileIcon='assets/images/profile-icon.png';
+  static const String messageIcon='assets/images/message_icon.png';
+  static const String cardiology='assets/images/Cardiology.png';
+  static const String dentistry='assets/images/Dentistry.png';
+  static const String ent='assets/images/ENT.png';
+  static const String dermatology='assets/images/Dermatology.png';
+  static const String neurology='assets/images/Neurology.png';
+  static const String endocrinology='assets/images/Endocrinology.png';
+  static const String gastroenterology='assets/images/Gastroenterology.png';
+  static const String pediatrics='assets/images/Pediatrics.png';
+  static const String psychiatry='assets/images/Psychiatry.png';
+  static const String rheumatology='assets/images/Rheumatology.png';
+  static const String urology='assets/images/Urology.png';
+  static const String obstetricsAndGynecology='assets/images/Obstetrics & Gynecology.png';
+  static const String orthopedics='assets/images/Orthopedics.png';
+  static const String ophthalmology='assets/images/Ophthalmology.png';
+  static const String pulmonology='assets/images/Pulmonology.png';
 }

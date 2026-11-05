@@ -12,10 +12,10 @@ class _HomeTabState extends State<HomeTab> {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Text(
-        AppLocalizations.of(context)!.home,
-        style: Theme.of(context).textTheme.bodyLarge,
-      ),
-    );
+          child: Text(
+            AppLocalizations.of(context)!.home,
+            style: Theme.of(context).textTheme.bodyLarge,
+          ),
+        );
   }
 }

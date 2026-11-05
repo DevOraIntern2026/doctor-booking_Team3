@@ -50,3 +50,5 @@ app.*.map.json
 app_localizations_en.dart
 app_localizations_ar.dart
 app_localizations.dart
+# Widget Preview related
+.widget_preview/
