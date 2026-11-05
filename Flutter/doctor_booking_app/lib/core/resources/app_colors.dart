@@ -25,4 +25,13 @@ abstract class AppColors {
   static const Color activeBgNavBarColor=Color(0XFFE6EEF9);
   static const Color backgroundColor=Color.fromARGB(255, 237, 245, 255);
   static const Color borderColor = Color(0xFFFCFCFC);
+  static const Color darkBorderGreenColor=Color(0XFF39C0B8);
+  static const Color lightBgGreenColor=Color(0XFFE1F6F4);
+  static const Color shadyBgGreenColor=Color(0XFFC2EBE9);
+  static const Color infoIconGreenColor=Color(0XFF2E9A93);
+  static const Color lightShadyBgGreenColor=Color(0XFFEDFAED);
+  static const Color successColor=Color(0XFF47CA4C);
+  static const Color tabGreyColor=Color(0XFF5C6578);
+  static const Color statusTextGreyColor=Color(0XFF949494);
+  static const Color statusGreyBgColor=Color(0XFFF6F6F6);
 }

@@ -14,4 +14,6 @@ abstract class AppRoutes {
   static const String search='/search';
   // الأطباء، وممكن تتبعت معاه specialty كـ arguments للفلترة
   static const String doctors='/doctors';
+  static const String doctorProfile = '/doctor-profile';
+  static const String appointmentDetails='/appointment_details';
 }

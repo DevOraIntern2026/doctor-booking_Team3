@@ -17,4 +17,10 @@ abstract class ApiEndPoints {
   // المساعد الذكي: POST بالرسالة بيرجع job_id، وGET على ai/chat/{job_id} لحد ما يخلص
   static const String aiChat='ai/chat';
   static String aiChatJob(String jobId)=>'$aiChat/$jobId';
+  static const String availableDoctors='doctors';
+  static const String getProfile='user/get-profile';
+  static const String getSpecialities='doctors/allspecialities';
+  static const String doctorProfile = 'doctors/{id}';
+  static const String doctorSchedule = 'doctors/{id}/schedule';
+  static const String getUserAppointments='user/appointments';
 }

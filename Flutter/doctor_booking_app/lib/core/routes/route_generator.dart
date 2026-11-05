@@ -9,6 +9,7 @@ import 'package:doctor_booking_app/features/auth/forget_password/presentation/ve
 import 'package:doctor_booking_app/features/auth/register/presentation/views/screens/register_screen.dart';
 import 'package:doctor_booking_app/features/categories/presentation/cubit/categories_cubit.dart';
 import 'package:doctor_booking_app/features/categories/presentation/screens/categories.dart';
+import 'package:doctor_booking_app/features/doctor_profile/presentation/views/screens/doctor_profile_screen.dart';
 import 'package:doctor_booking_app/features/doctors_tab/presentation/views/screens/doctors_tab.dart';
 import 'package:doctor_booking_app/features/home/presentation/views/screens/home_screen.dart';
 import 'package:doctor_booking_app/features/on_boarding/views/screens/on_boarding_screen.dart';
@@ -76,6 +77,14 @@ class RouteGenerator {
           builder: (context) => DoctorsTab(
             initialSpecialty: _specialtyArgument(settings.arguments),
           ),
+        );
+      case AppRoutes.doctorProfile:
+        final doctorId = settings.arguments;
+        if (doctorId is! String || doctorId.trim().isEmpty) {
+          return unDefinedRoute();
+        }
+        return MaterialPageRoute(
+          builder: (_) => DoctorProfileScreen(doctorId: doctorId),
         );
       default:
         return unDefinedRoute();
