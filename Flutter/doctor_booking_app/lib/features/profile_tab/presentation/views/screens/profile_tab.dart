@@ -3,6 +3,7 @@ import 'package:doctor_booking_app/core/resources/app_assets.dart';
 import 'package:doctor_booking_app/core/resources/app_colors.dart';
 import 'package:doctor_booking_app/core/routes/app_routes.dart';
 import 'package:doctor_booking_app/core/ui_utils/dialog_utils.dart';
+import 'package:doctor_booking_app/features/my_data/presentation/views/screens/my_data_screen.dart';
 import 'package:doctor_booking_app/features/profile_tab/presentation/view_model/profile_tab_events.dart';
 import 'package:doctor_booking_app/features/profile_tab/presentation/view_model/profile_tab_states.dart';
 import 'package:doctor_booking_app/features/profile_tab/presentation/view_model/profile_tab_view_model.dart';
@@ -103,7 +104,11 @@ class _ProfileTabState extends State<ProfileTab> {
                               ),
                               Spacer(),
                               IconButton(
-                                onPressed: () {},
+                                onPressed: () async{
+                                  Navigator.push(context, MaterialPageRoute(builder: (context) =>  MyDataScreen(user: state.userProfileState!.data!),)).then((value) {
+                                    viewModel.doIntent(GetProfileEvent());
+                                  },);
+                                },
                                 icon: Icon(
                                   Icons.arrow_forward_ios,
                                   color: AppColors.greyColor,
