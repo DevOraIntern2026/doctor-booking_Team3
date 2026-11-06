@@ -34,4 +34,5 @@ abstract class AppColors {
   static const Color tabGreyColor=Color(0XFF5C6578);
   static const Color statusTextGreyColor=Color(0XFF949494);
   static const Color statusGreyBgColor=Color(0XFFF6F6F6);
+  static const Color secondDividerColor=Color(0XFFDDDDDD);
 }

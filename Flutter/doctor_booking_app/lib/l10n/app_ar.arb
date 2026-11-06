@@ -134,5 +134,11 @@
     "show_clinic_location":"عرض موقع العيادة",
     "cancel_appointment":"إلغاء الموعد",
     "cancellation_hint":"للإلغاء، يُفضل التواصل مع العيادة مباشرةً قبل 24 ساعة من الموعد.",
-    "re_login":"إعادة تسجيل الدخول"
+    "re_login":"إعادة تسجيل الدخول",
+    "managing_data":"ادارة بياناتك",
+    "my_data":"بياناتي",
+    "my_medical_insurance":"تأمينى الطبى",
+    "help_and_support":"المساعدة والدعم",
+    "privacy_and_terms":"الخصوصية وشروط الاستخدام",
+    "logout":"تسجيل الخروج"
 }
