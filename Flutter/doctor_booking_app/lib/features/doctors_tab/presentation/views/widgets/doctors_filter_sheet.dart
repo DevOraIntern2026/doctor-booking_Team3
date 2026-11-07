@@ -45,19 +45,21 @@ Future<DoctorsFilterResult?> showDoctorsFilterSheet({
   required List<DoctorModel> doctors,
   required DoctorsFilterResult initial,
 }) {
-  final specialtyOptions = doctors
-      .map((doctor) => doctor.specialty.trim())
-      .where((specialty) => specialty.isNotEmpty)
-      .toSet()
-      .toList()
-    ..sort();
+  final specialtyOptions =
+      doctors
+          .map((doctor) => doctor.specialty.trim())
+          .where((specialty) => specialty.isNotEmpty)
+          .toSet()
+          .toList()
+        ..sort();
 
-  final governorateOptions = doctors
-      .map((doctor) => doctor.governorate.trim())
-      .where((governorate) => governorate.isNotEmpty)
-      .toSet()
-      .toList()
-    ..sort();
+  final governorateOptions =
+      doctors
+          .map((doctor) => doctor.governorate.trim())
+          .where((governorate) => governorate.isNotEmpty)
+          .toSet()
+          .toList()
+        ..sort();
 
   return showModalBottomSheet<DoctorsFilterResult>(
     context: context,
@@ -216,21 +218,14 @@ class _DoctorsFilterSheetState extends State<_DoctorsFilterSheet> {
             child: Row(
               textDirection: TextDirection.rtl,
               children: [
-                const Icon(
-                  Icons.search,
-                  size: 20,
-                  color: AppColors.greyColor,
-                ),
+                const Icon(Icons.search, size: 20, color: AppColors.greyColor),
                 const SizedBox(width: 8),
                 Expanded(
                   child: TextField(
                     textDirection: TextDirection.rtl,
                     onChanged: (value) =>
                         setState(() => _governorateQuery = value),
-                    style: const TextStyle(
-                      fontFamily: 'Cairo',
-                      fontSize: 12,
-                    ),
+                    style: const TextStyle(fontFamily: 'Cairo', fontSize: 12),
                     decoration: const InputDecoration(
                       isDense: true,
                       filled: false,

@@ -1,4 +1,5 @@
 import 'package:doctor_booking_app/core/routes/app_routes.dart';
+import 'package:doctor_booking_app/features/ai_tabs/data/models/ai_chat_response_model.dart';
 import 'package:doctor_booking_app/features/ai_tabs/presentation/view/ai_chat.dart';
 import 'package:doctor_booking_app/features/ai_tabs/presentation/view/ai_response.dart';
 import 'package:doctor_booking_app/features/ai_tabs/presentation/view/ai_screen1.dart';
@@ -12,6 +13,9 @@ import 'package:doctor_booking_app/features/categories/presentation/screens/cate
 import 'package:doctor_booking_app/features/doctor_profile/presentation/views/screens/doctor_profile_screen.dart';
 import 'package:doctor_booking_app/features/doctors_tab/presentation/views/screens/doctors_tab.dart';
 import 'package:doctor_booking_app/features/home/presentation/views/screens/home_screen.dart';
+import 'package:doctor_booking_app/features/medical_insurance/domain/entities/insurance_entity.dart';
+import 'package:doctor_booking_app/features/medical_insurance/presentation/view/create_insurance_screen.dart';
+import 'package:doctor_booking_app/features/medical_insurance/presentation/view/insurance_screen.dart';
 import 'package:doctor_booking_app/features/on_boarding/views/screens/on_boarding_screen.dart';
 import 'package:doctor_booking_app/features/search/presentation/screens/search_screen.dart';
 import 'package:doctor_booking_app/features/splash/splash_screen.dart';
@@ -53,12 +57,13 @@ class RouteGenerator {
       case AppRoutes.aiChat:
         return MaterialPageRoute(builder: (context) => const AiChat());
       case AppRoutes.aiResponse:
-        // arguments: الـ job_id اللي رجع من POST ai/chat
+        // arguments: الـ job_id اللي رجع من POST ai/chat،
+        // أو الرد نفسه (AiChatResponseModel) لو وصل على طول.
+        final aiArgs = settings.arguments;
         return MaterialPageRoute(
           builder: (context) => AiResponse(
-            jobId: settings.arguments is String
-                ? settings.arguments as String
-                : '',
+            jobId: aiArgs is String ? aiArgs : '',
+            initialResponse: aiArgs is AiChatResponseModel ? aiArgs : null,
           ),
         );
       case AppRoutes.categories:
@@ -69,9 +74,7 @@ class RouteGenerator {
           ),
         );
       case AppRoutes.search:
-        return MaterialPageRoute(
-          builder: (context) => const SearchScreen(),
-        );
+        return MaterialPageRoute(builder: (context) => const SearchScreen());
       case AppRoutes.doctors:
         return MaterialPageRoute(
           builder: (context) => DoctorsTab(
@@ -85,6 +88,16 @@ class RouteGenerator {
         }
         return MaterialPageRoute(
           builder: (_) => DoctorProfileScreen(doctorId: doctorId),
+        );
+      case AppRoutes.insurance:
+        return MaterialPageRoute(builder: (_) => const InsuranceScreen());
+      case AppRoutes.createInsurance:
+        // arguments: التأمين الحالي (InsuranceEntity) لو الصفحة للتعديل.
+        final insuranceArg = settings.arguments;
+        return MaterialPageRoute<InsuranceEntity>(
+          builder: (_) => CreateInsuranceScreen(
+            insurance: insuranceArg is InsuranceEntity ? insuranceArg : null,
+          ),
         );
       default:
         return unDefinedRoute();

@@ -4,10 +4,14 @@ class DoctorEntity {
   String? speciality;
   String? title;
   String? image;
-  int? rating;
+  num? rating;
   String? area;
   String? governorate;
   int? consultationFee;
+  int? yearsOfExperience;
+  bool? worksToday;
+  String? nearestSlotDate;
+  String? nearestSlotTime;
   DoctorEntity({
     this.doctorId,
     this.name,
@@ -18,5 +22,9 @@ class DoctorEntity {
     this.area,
     this.governorate,
     this.consultationFee,
+    this.yearsOfExperience,
+    this.worksToday,
+    this.nearestSlotDate,
+    this.nearestSlotTime,
   });
 }

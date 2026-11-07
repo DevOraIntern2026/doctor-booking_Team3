@@ -31,5 +31,5 @@ abstract class AppAssets {
   static const String calendarIcon='assets/images/calendar-plus.png';
   static const String profileBg='assets/images/profile-bg.png';
   static const String securityIcon='assets/images/security-lock.png';
-  static const String speakerIcon='assets/images/security-lock.png';
+  static const String speakerIcon='assets/images/customer-service-01.png';
 }

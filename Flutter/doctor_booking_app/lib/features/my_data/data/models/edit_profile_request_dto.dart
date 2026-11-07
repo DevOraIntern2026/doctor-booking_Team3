@@ -4,7 +4,8 @@ part 'edit_profile_request_dto.g.dart';
 
 
 
-@JsonSerializable()
+// includeIfNull: false عشان الخانات الفاضية (زي الموبايل) متتبعتش null وتمسح القيمة.
+@JsonSerializable(includeIfNull: false)
 class EditProfileRequestDto {
     @JsonKey(name: "full_name")
     String? fullName;

@@ -22,7 +22,7 @@ class LoginRemoteDataSourceImpl implements LoginRemoteDataSourceContract{
       }
       return SuccessResponse<UserDto>(data: response.data!.user!);
     }catch(e){
-      return ErrorResponse<UserDto>(error: RemoteException.fromDioError(e as Exception));
+      return ErrorResponse<UserDto>(error: RemoteException.fromDioError(e));
     }
   }
 
@@ -37,7 +37,7 @@ class LoginRemoteDataSourceImpl implements LoginRemoteDataSourceContract{
       }
       return SuccessResponse<UserDto>(data: response.data!.user!);
     } catch (e) {
-      return ErrorResponse<UserDto>(error: RemoteException.fromDioError(e as Exception));
+      return ErrorResponse<UserDto>(error: RemoteException.fromDioError(e));
     } 
   }
 }

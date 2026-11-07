@@ -15,14 +15,22 @@ class DoctorDto {
     String? title;
     @JsonKey(name: "image")
     String? image;
+    // num عشان التقييم ممكن يبقى كسر (4.8)
     @JsonKey(name: "rating")
-    int? rating;
+    num? rating;
     @JsonKey(name: "area")
     String? area;
     @JsonKey(name: "governorate")
     String? governorate;
     @JsonKey(name: "consultation_fee")
     int? consultationFee;
+    @JsonKey(name: "years_of_experience")
+    int? yearsOfExperience;
+    @JsonKey(name: "works_today")
+    bool? worksToday;
+    // { "date": "2026-11-05", "time": "16:30" }
+    @JsonKey(name: "nearest_available_slot")
+    Map<String, dynamic>? nearestAvailableSlot;
 
     DoctorDto({
         this.doctorId,
@@ -34,6 +42,9 @@ class DoctorDto {
         this.area,
         this.governorate,
         this.consultationFee,
+        this.yearsOfExperience,
+        this.worksToday,
+        this.nearestAvailableSlot,
     });
 
     factory DoctorDto.fromJson(Map<String, dynamic> json) => _$DoctorDtoFromJson(json);
@@ -50,6 +61,10 @@ class DoctorDto {
         area: area,
         governorate: governorate,
         consultationFee: consultationFee,
+        yearsOfExperience: yearsOfExperience,
+        worksToday: worksToday,
+        nearestSlotDate: nearestAvailableSlot?['date']?.toString(),
+        nearestSlotTime: nearestAvailableSlot?['time']?.toString(),
       );
     }
 }

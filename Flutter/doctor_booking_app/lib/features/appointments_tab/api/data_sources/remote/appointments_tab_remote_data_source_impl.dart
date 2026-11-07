@@ -14,7 +14,7 @@ class AppointmentsTabRemoteDataSourceImpl implements AppointMentsTabRemoteDataSo
       final response = await _apiClient.getAppointments(tab);
       return SuccessResponse<List<AppointmentDto>>(data: response.data!);
     }catch(e){
-      return ErrorResponse<List<AppointmentDto>>(error: RemoteException.fromDioError(e as Exception));
+      return ErrorResponse<List<AppointmentDto>>(error: RemoteException.fromDioError(e));
     }
   }
 }

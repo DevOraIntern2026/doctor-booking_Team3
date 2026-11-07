@@ -5,11 +5,17 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AiResponseCubit extends Cubit<AiResponseStates> {
-  AiResponseCubit({required this.jobId, AiChatRepository? repository})
-    : _repository = repository ?? AiChatRepository(),
-      super(const AiResponseIntroState());
+  AiResponseCubit({
+    required this.jobId,
+    this.initialResponse,
+    AiChatRepository? repository,
+  }) : _repository = repository ?? AiChatRepository(),
+       super(const AiResponseIntroState());
 
   final String jobId;
+
+  /// لو الرد وصل على طول مع الـ POST (من غير job_id) بنعرضه من غير polling.
+  final AiChatResponseModel? initialResponse;
   final AiChatRepository _repository;
 
   /// مدة الـ shimmer في الأول.
@@ -32,8 +38,27 @@ class AiResponseCubit extends Cubit<AiResponseStates> {
   AiResponseStates? _finalState;
 
   Future<void> start() async {
+    final immediate = initialResponse;
+    if (immediate != null && immediate.isComplete) {
+      final session = ++_session;
+      _introDone = false;
+      _finalState = _successFrom(immediate);
+      emit(const AiResponseIntroState());
+      Future.delayed(introDuration, () {
+        if (isClosed || session != _session) return;
+        _introDone = true;
+        _emitCurrent();
+      });
+      return;
+    }
+
     if (jobId.isEmpty) {
-      emit(const AiResponseErrorState(message: 'حصل خطأ، جرّب تاني.'));
+      emit(
+        const AiResponseErrorState(
+          message: 'حصل خطأ، جرّب تاني.',
+          canRetry: false,
+        ),
+      );
       return;
     }
 
@@ -74,6 +99,7 @@ class AiResponseCubit extends Cubit<AiResponseStates> {
           _finish(
             const AiResponseErrorState(
               message: 'المساعد مقدرش يحلل رسالتك، جرّب تكتبها بشكل تاني.',
+              canRetry: false,
             ),
           );
           return;

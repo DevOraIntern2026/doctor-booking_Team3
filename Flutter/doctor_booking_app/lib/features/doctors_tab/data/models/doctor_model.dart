@@ -59,12 +59,14 @@ class DoctorModel {
       title: _asString(map['title']),
       imageUrl: _asString(map['image'] ?? map['image_url'] ?? map['photo']),
       rating: _asDouble(map['rating']),
-      yearsOfExperience:
-          _asInt(map['years_of_experience'] ?? map['yearsOfExperience']),
+      yearsOfExperience: _asInt(
+        map['years_of_experience'] ?? map['yearsOfExperience'],
+      ),
       area: _asString(map['area']),
       governorate: _asString(map['governorate'] ?? map['city']),
-      consultationFee:
-          _asDouble(map['consultation_fee'] ?? map['consultationFee']),
+      consultationFee: _asDouble(
+        map['consultation_fee'] ?? map['consultationFee'],
+      ),
       worksToday: _asBool(map['works_today'] ?? map['worksToday']),
       nearestAvailableSlot: _parseSlot(
         map['nearest_available_slot'] ?? map['nearestAvailableSlot'],
@@ -81,24 +83,24 @@ class DoctorModel {
   }
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'doctor_id': id,
-        'name': name,
-        'speciality': specialty,
-        'title': title,
-        'image': imageUrl,
-        'rating': rating,
-        'years_of_experience': yearsOfExperience,
-        'area': area,
-        'governorate': governorate,
-        'consultation_fee': consultationFee,
-        'works_today': worksToday,
-        'nearest_available_slot': nearestAvailableSlot == null
-            ? null
-            : <String, dynamic>{
-                'date': _formatDate(nearestAvailableSlot!),
-                'time': _formatTime24(nearestAvailableSlot!),
-              },
-      };
+    'doctor_id': id,
+    'name': name,
+    'speciality': specialty,
+    'title': title,
+    'image': imageUrl,
+    'rating': rating,
+    'years_of_experience': yearsOfExperience,
+    'area': area,
+    'governorate': governorate,
+    'consultation_fee': consultationFee,
+    'works_today': worksToday,
+    'nearest_available_slot': nearestAvailableSlot == null
+        ? null
+        : <String, dynamic>{
+            'date': _formatDate(nearestAvailableSlot!),
+            'time': _formatTime24(nearestAvailableSlot!),
+          },
+  };
 }
 
 class DoctorsResponseModel {
@@ -126,19 +128,14 @@ class DoctorsResponseModel {
 
       // ليستة أطباء مباشرة
       final doctors = DoctorModel.listFrom(raw);
-      return DoctorsResponseModel(
-        count: doctors.length,
-        doctors: doctors,
-      );
+      return DoctorsResponseModel(count: doctors.length, doctors: doctors);
     }
 
     final root = _asMap(raw);
     if (root == null) return const DoctorsResponseModel();
 
     final data = root['data'];
-    final doctors = DoctorModel.listFrom(
-      data is List ? data : root['doctors'],
-    );
+    final doctors = DoctorModel.listFrom(data is List ? data : root['doctors']);
 
     final parsedCount = _asInt(root['count']);
 

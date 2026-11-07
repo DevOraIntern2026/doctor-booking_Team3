@@ -75,8 +75,9 @@ class _SearchViewState extends State<_SearchView> {
                 builder: (context, state) {
                   return switch (state) {
                     SearchInitialState() => const _HintView(),
-                    SearchLoadingState() =>
-                      const Center(child: CircularProgressIndicator()),
+                    SearchLoadingState() => const Center(
+                      child: CircularProgressIndicator(),
+                    ),
                     SearchSuccessState(:final query, :final result) =>
                       result.isEmpty
                           ? _EmptyView(query: query)
@@ -260,20 +261,30 @@ class _SpecialtyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          // يفتح شاشة الأطباء متفلترة بالتخصص ده.
+          onTap: () => Navigator.of(
+            context,
+          ).pushNamed(AppRoutes.doctors, arguments: specialty.name),
+          child: _specialtyRow(context),
+        ),
       ),
+    );
+  }
+
+  Widget _specialtyRow(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(12),
       child: Row(
         textDirection: TextDirection.rtl,
         children: [
-          const Icon(
-            Icons.medical_services_outlined,
-            color: Color(0xFF39C0B8),
-          ),
+          const Icon(Icons.medical_services_outlined, color: Color(0xFF39C0B8)),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -378,13 +389,15 @@ class _DoctorCard extends StatelessWidget {
             ),
           ),
           TextButton(
-            onPressed: () {},
+            // بيفتح بروفايل الدكتور عشان يختار الميعاد ويحجز.
+            onPressed: doctor.id.trim().isEmpty
+                ? null
+                : () => Navigator.of(
+                    context,
+                  ).pushNamed(AppRoutes.doctorProfile, arguments: doctor.id),
             child: const Text(
               'احجز',
-              style: TextStyle(
-                fontFamily: 'Cairo',
-                color: AppColors.blueColor,
-              ),
+              style: TextStyle(fontFamily: 'Cairo', color: AppColors.blueColor),
             ),
           ),
         ],

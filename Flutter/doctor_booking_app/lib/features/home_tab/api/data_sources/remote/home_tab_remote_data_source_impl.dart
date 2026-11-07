@@ -16,7 +16,7 @@ class HomeTabRemoteDataSourceImpl implements HomeTabRemoteDataSourceContract {
       final response=await _apiClient.getAvailableDoctors();
       return SuccessResponse<List<DoctorDto>>(data: response.data!);
     }catch(e){
-      return ErrorResponse<List<DoctorDto>>(error: RemoteException.fromDioError(e as Exception));
+      return ErrorResponse<List<DoctorDto>>(error: RemoteException.fromDioError(e));
     }
   }
 
@@ -26,7 +26,7 @@ class HomeTabRemoteDataSourceImpl implements HomeTabRemoteDataSourceContract {
       final response=await _apiClient.getProfile();
       return SuccessResponse<UserProfileDto>(data: response.data!);
     }catch(e){
-      return ErrorResponse<UserProfileDto>(error: RemoteException.fromDioError(e as Exception));
+      return ErrorResponse<UserProfileDto>(error: RemoteException.fromDioError(e));
     }
   }
 
@@ -36,7 +36,7 @@ class HomeTabRemoteDataSourceImpl implements HomeTabRemoteDataSourceContract {
       final response=await _apiClient.getSpecialities();
       return SuccessResponse<List<SpecialityDto>>(data: response.data!);
     }catch(e){
-      return ErrorResponse<List<SpecialityDto>>(error: RemoteException.fromDioError(e as Exception));
+      return ErrorResponse<List<SpecialityDto>>(error: RemoteException.fromDioError(e));
     }
   }
 } 

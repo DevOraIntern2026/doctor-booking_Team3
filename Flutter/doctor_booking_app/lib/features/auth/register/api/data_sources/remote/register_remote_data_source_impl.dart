@@ -16,7 +16,7 @@ class RegisterRemoteDataSourceImpl implements RegisterRemoteDataSourceContract{
       RegisterResponse response=await _apiClient.register(request);
       return SuccessResponse<UserDto>(data: response.data!);
     }catch(e){
-      return ErrorResponse<UserDto>(error: RemoteException.fromDioError(e as Exception));
+      return ErrorResponse<UserDto>(error: RemoteException.fromDioError(e));
     }
   }
 

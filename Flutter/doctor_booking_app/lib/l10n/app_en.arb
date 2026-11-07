@@ -139,5 +139,18 @@
     "my_medical_insurance":"My Medical Insurance",
     "help_and_support":"Help and Support",
     "privacy_and_terms":"Privacy and Terms of Use",
-    "logout":"Logout"
+    "logout":"Logout",
+    "personal_info":"Personal information",
+    "phone_number":"Phone number",
+    "phone_hint":"Enter your phone number",
+    "gender":"Gender",
+    "gender_male":"Male",
+    "gender_female":"Female",
+    "governorate":"Governorate",
+    "save":"Save",
+    "my_data_saved":"Your data was saved successfully",
+    "avatar_updated":"Photo updated",
+    "invalid_email":"Invalid email address",
+    "invalid_phone":"Invalid phone number",
+    "invalid_full_name":"Name must be at least 3 characters"
 }

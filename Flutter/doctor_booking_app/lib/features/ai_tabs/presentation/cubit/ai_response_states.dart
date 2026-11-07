@@ -25,7 +25,11 @@ class AiResponseSuccessState extends AiResponseStates {
 }
 
 class AiResponseErrorState extends AiResponseStates {
-  const AiResponseErrorState({required this.message});
+  const AiResponseErrorState({required this.message, this.canRetry = true});
 
   final String message;
+
+  /// false لما المحاولة تاني على نفس الـ job مش هتفرق
+  /// (الـ AI فشل في التحليل) → المستخدم يرجع يكتب تاني.
+  final bool canRetry;
 }

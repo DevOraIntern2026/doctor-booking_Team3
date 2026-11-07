@@ -33,6 +33,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
         child: BlocProvider<ResetPasswordViewModel>(
           create: (context) => viewModel,
           child: BlocConsumer<ResetPasswordViewModel,ResetPasswordStates>(
+            // بيسمع لنتيجة الطلب بس، مش لإظهار/إخفاء الباسورد.
+            listenWhen: (previous, current) => previous.resetPasswordState != current.resetPasswordState,
             builder: (context, state) {
               return SingleChildScrollView(
                 padding: EdgeInsets.symmetric(horizontal: 0.04*width),

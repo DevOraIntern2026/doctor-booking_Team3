@@ -39,7 +39,15 @@ class AiChatRepository {
           if (code == 401 || code == 403) {
             return 'لازم تسجّل دخول الأول عشان تستخدم المساعد.';
           }
-          return 'السيرفر مش قادر يرد دلوقتي.';
+          // رسالة السيرفر نفسها بتوضح السبب (زي خطأ في الـ body).
+          final data = error.response?.data;
+          final serverMessage = data is Map
+              ? data['message']?.toString()
+              : null;
+          if (serverMessage != null && serverMessage.trim().isNotEmpty) {
+            return serverMessage;
+          }
+          return 'السيرفر مش قادر يرد دلوقتي ($code).';
         case DioExceptionType.cancel:
           return 'تم إلغاء الطلب.';
         case DioExceptionType.badCertificate:
