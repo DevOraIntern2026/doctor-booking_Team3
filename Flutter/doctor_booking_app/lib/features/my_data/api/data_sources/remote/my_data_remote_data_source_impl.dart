@@ -16,9 +16,15 @@ class MyDataRemoteDataSourceImpl implements MyDataRemoteDataSourceContract{
   Future<BaseResponse<UserProfileDto>> editProfile(EditProfileRequestDto request) async{
     try{
       final res=await _apiClient.editProfile(request);
-      return SuccessResponse<UserProfileDto>(data: res.data!);
-    }catch(e){
-      return ErrorResponse<UserProfileDto>(error: RemoteException.fromDioError(e as Exception));
+      final user=res.data;
+      if(res.success==false || user==null){
+        return ErrorResponse<UserProfileDto>(
+          error: RemoteException(message: res.message ?? 'Could not update profile'),
+        );
+      }
+      return SuccessResponse<UserProfileDto>(data: user);
+    } on Exception catch(e){
+      return ErrorResponse<UserProfileDto>(error: RemoteException.fromDioError(e));
     }
   }
 
@@ -27,8 +33,8 @@ class MyDataRemoteDataSourceImpl implements MyDataRemoteDataSourceContract{
     try{
       final res=await _apiClient.uploadUserAvatar(avatar);
       return SuccessResponse<UploadAvatarResponse>(data: res);
-    }catch(e){
-      return ErrorResponse<UploadAvatarResponse>(error: RemoteException.fromDioError(e as Exception));
+    } on Exception catch(e){
+      return ErrorResponse<UploadAvatarResponse>(error: RemoteException.fromDioError(e));
     }
   }
 

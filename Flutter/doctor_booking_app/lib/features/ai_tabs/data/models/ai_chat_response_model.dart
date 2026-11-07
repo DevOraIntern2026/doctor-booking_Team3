@@ -9,12 +9,15 @@
 //
 // كل التحويل دفاعي: أي حقل ناقص أو null ميوقفش الشاشة.
 
+import 'dart:convert';
+
 class AiChatResponseModel {
   const AiChatResponseModel({
     this.success = false,
     this.status = '',
     this.jobId = '',
     this.reply = '',
+    this.message = '',
     this.result,
   });
 
@@ -22,15 +25,28 @@ class AiChatResponseModel {
   final String status;
   final String jobId;
   final String reply;
+
+  /// رسالة السيرفر (بتفيد في حالة الخطأ).
+  final String message;
   final AiResultModel? result;
 
-  bool get isPending => status == 'pending' || status == 'processing';
+  bool get isPending =>
+      status == 'pending' || status == 'processing' || status == 'queued';
 
   bool get isComplete => status == 'complete' || status == 'completed';
 
   bool get isFailed => !success || status == 'failed' || status == 'error';
 
   factory AiChatResponseModel.fromResponse(dynamic raw) {
+    // لو الرد وصل نص مش JSON متفكك.
+    if (raw is String) {
+      try {
+        raw = jsonDecode(raw);
+      } catch (_) {
+        return AiChatResponseModel(message: raw);
+      }
+    }
+
     // ساعات الرد بييجي جوه ليستة: [{ ... }]
     if (raw is List && raw.isNotEmpty) {
       return AiChatResponseModel.fromResponse(raw.first);
@@ -39,16 +55,41 @@ class AiChatResponseModel {
     final root = _asMap(raw);
     if (root == null) return const AiChatResponseModel();
 
-    final ai = _asMap(root['ai']);
+    // ساعات البيانات بتبقى جوه "data": { "job_id": ..., "status": ... }
+    final data = _asMap(root['data']);
+    final body = data != null && _looksLikeJob(data)
+        ? <String, dynamic>{...root, ...data}
+        : root;
+
+    final ai = _asMap(body['ai']);
+    final jobId = _asString(body['job_id'] ?? body['jobId'] ?? body['id']);
+
+    var status = _asString(body['status']).toLowerCase();
+    if (status.isEmpty) {
+      // من غير status: لو فيه رد AI يبقى خلص، لو فيه job_id يبقى لسه بيفكر.
+      if (ai != null) {
+        status = 'complete';
+      } else if (jobId.isNotEmpty) {
+        status = 'pending';
+      }
+    }
 
     return AiChatResponseModel(
-      success: _asBool(root['success']),
-      status: _asString(root['status']).toLowerCase(),
-      jobId: _asString(root['job_id'] ?? root['jobId']),
-      reply: _asString(root['reply'] ?? root['message']),
+      // لو السيرفر مبعتش "success" أصلًا والطلب نجح (2xx) نعتبره نجاح.
+      success: body.containsKey('success') ? _asBool(body['success']) : true,
+      status: status,
+      jobId: jobId,
+      reply: _asString(body['reply'] ?? body['message']),
+      message: _asString(body['message'] ?? body['error']),
       result: ai == null ? null : AiResultModel.fromMap(ai),
     );
   }
+
+  static bool _looksLikeJob(Map<String, dynamic> map) =>
+      map.containsKey('job_id') ||
+      map.containsKey('jobId') ||
+      map.containsKey('status') ||
+      map.containsKey('ai');
 }
 
 class AiResultModel {

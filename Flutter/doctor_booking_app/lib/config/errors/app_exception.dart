@@ -9,7 +9,9 @@ abstract class AppException implements Exception {
 class RemoteException extends AppException {
   const RemoteException({required super.message});
 
-  factory RemoteException.fromDioError(Exception e) {
+  /// بياخد أي error (مش Exception بس)، عشان لو حصل TypeError جوه الـ try
+  /// (زي `response.data!` والـ data جاية null) يرجع رسالة بدل ما الـ app يعلّق.
+  factory RemoteException.fromDioError(Object e) {
     if (e is DioException) {
       switch (e.type) {
         case DioExceptionType.connectionTimeout:
@@ -47,6 +49,10 @@ class RemoteException extends AppException {
 
           return RemoteException(message: msg);
       }
+    }
+    if (e is TypeError) {
+      // غالبًا الرد جه ناقص (data = null).
+      return const RemoteException(message: 'Unexpected response from server');
     }
     return RemoteException(message: 'Unexpected error: ${e.toString()}');
   }

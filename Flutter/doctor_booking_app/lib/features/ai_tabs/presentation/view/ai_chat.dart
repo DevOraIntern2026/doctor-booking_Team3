@@ -57,11 +57,13 @@ class _AiChatViewState extends State<_AiChatView> {
     return BlocConsumer<AiChatCubit, AiChatStates>(
       listener: (context, state) async {
         switch (state) {
-          case AiChatSentState(:final jobId):
+          case AiChatSentState(:final jobId, :final immediate):
             final cubit = context.read<AiChatCubit>();
-            await Navigator.of(
-              context,
-            ).pushNamed(AppRoutes.aiResponse, arguments: jobId);
+            // arguments: الـ job_id، أو الرد نفسه لو وصل على طول.
+            await Navigator.of(context).pushNamed(
+              AppRoutes.aiResponse,
+              arguments: jobId.isNotEmpty ? jobId : immediate,
+            );
             cubit.reset();
           case AiChatErrorState(:final message):
             ScaffoldMessenger.of(context)
@@ -80,7 +82,8 @@ class _AiChatViewState extends State<_AiChatView> {
         }
       },
       builder: (context, state) {
-        final loading = state is AiChatLoadingState;
+        // Sent كمان: لحد ما صفحة الرد تفتح، عشان ميتبعتش طلب تاني.
+        final loading = state is AiChatLoadingState || state is AiChatSentState;
         final canSend = _messageController.text.trim().isNotEmpty;
 
         return Scaffold(

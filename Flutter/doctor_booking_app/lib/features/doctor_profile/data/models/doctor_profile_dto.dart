@@ -71,6 +71,15 @@ class DoctorProfileDto {
       consultationFee: consultationFee,
       ratingAverage: ratingAverage,
       ratingCount: ratingCount,
+      title: title,
+      image: image,
+      bio: bio,
+      educationAndQualifications: educationAndQualifications,
+      clinicName: clinicName,
+      clinicAddress: clinicAddress,
+      area: area,
+      governorate: governorate,
+      yearsOfExperience: yearsOfExperience,
     );
   }
 }

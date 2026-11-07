@@ -6,12 +6,12 @@ enum DoctorsSort { none, rating, nearest, price, experience }
 
 extension DoctorsSortLabel on DoctorsSort {
   String get label => switch (this) {
-        DoctorsSort.none => 'الترتيب',
-        DoctorsSort.rating => 'الأعلى تقييما',
-        DoctorsSort.nearest => 'أقرب موعد',
-        DoctorsSort.price => 'السعر الأقل',
-        DoctorsSort.experience => 'الأكثر خبرة',
-      };
+    DoctorsSort.none => 'الترتيب',
+    DoctorsSort.rating => 'الأعلى تقييما',
+    DoctorsSort.nearest => 'أقرب موعد',
+    DoctorsSort.price => 'السعر الأقل',
+    DoctorsSort.experience => 'الأكثر خبرة',
+  };
 }
 
 /// اختيار الترتيب من الـ bottom sheet.
@@ -45,8 +45,9 @@ class _DoctorsSortSheetState extends State<_DoctorsSortSheet> {
     DoctorsSort.experience,
   ];
 
-  late DoctorsSort? _selected =
-      widget.current == DoctorsSort.none ? null : widget.current;
+  late DoctorsSort? _selected = widget.current == DoctorsSort.none
+      ? null
+      : widget.current;
 
   @override
   Widget build(BuildContext context) {

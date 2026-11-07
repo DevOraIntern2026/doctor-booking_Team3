@@ -140,5 +140,18 @@
     "my_medical_insurance":"تأمينى الطبى",
     "help_and_support":"المساعدة والدعم",
     "privacy_and_terms":"الخصوصية وشروط الاستخدام",
-    "logout":"تسجيل الخروج"
+    "logout":"تسجيل الخروج",
+    "personal_info":"المعلومات الشخصية",
+    "phone_number":"رقم الموبايل",
+    "phone_hint":"أدخل رقم الموبايل",
+    "gender":"النوع",
+    "gender_male":"ذكر",
+    "gender_female":"أنثى",
+    "governorate":"المحافظة",
+    "save":"حفظ",
+    "my_data_saved":"تم حفظ بياناتك بنجاح",
+    "avatar_updated":"تم تحديث الصورة",
+    "invalid_email":"البريد الإلكتروني غير صحيح",
+    "invalid_phone":"رقم الموبايل غير صحيح",
+    "invalid_full_name":"الاسم لازم يكون 3 حروف على الأقل"
 }

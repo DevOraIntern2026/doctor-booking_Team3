@@ -51,7 +51,7 @@ if (parsedDate != null) {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(child: Text(appointment.doctor!.fullName!,style:Theme.of(context).textTheme.labelMedium?.copyWith(fontSize:16,color:AppColors.googleButBlackColor),maxLines:2)),
+                        Expanded(child: Text(appointment.doctor?.fullName ?? '',style:Theme.of(context).textTheme.labelMedium?.copyWith(fontSize:16,color:AppColors.googleButBlackColor),maxLines:2)),
                         SizedBox(width: 0.04*width,),
                         Container(
                           padding:EdgeInsets.symmetric(horizontal:0.03*width,vertical: 0.01*height),
@@ -64,7 +64,7 @@ if (parsedDate != null) {
                       ],
                     ),
                     SizedBox(height: 0.01*height,),
-                    Text(appointment.doctor!.speciality!,style:Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize:12)),
+                    Text(appointment.doctor?.speciality ?? '',style:Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize:12)),
                     SizedBox(height: 0.02*height,),
                     Row(
                       children:[
@@ -78,11 +78,11 @@ if (parsedDate != null) {
                       children:[
                         Icon(Icons.access_time,color:AppColors.greyColor),
                         SizedBox(width: 0.01*width,),
-                        Text(appointment.appointmentTime!,style:Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize:12,color:AppColors.greyColor)),
+                        Text(appointment.appointmentTime ?? '',style:Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize:12,color:AppColors.greyColor)),
                         SizedBox(width: 0.04*width,),
                         Icon(Icons.location_on_outlined,color:AppColors.greyColor),
                         SizedBox(width: 0.01*width,),
-                        Text(appointment.doctor!.governorate!,style:Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize:12,color:AppColors.greyColor))
+                        Text(appointment.doctor?.governorate ?? '',style:Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize:12,color:AppColors.greyColor))
                       ]
                     )
                   ]

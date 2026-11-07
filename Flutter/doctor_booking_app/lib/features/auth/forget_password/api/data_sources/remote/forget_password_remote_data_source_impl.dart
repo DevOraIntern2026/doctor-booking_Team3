@@ -19,7 +19,7 @@ class ForgetPasswordRemoteDataSourceImpl implements ForgetPasswordRemoteDataSour
       final response=await _apiClient.forgetPassword(request);
       return SuccessResponse<ForgetPasswordResponse>(data: response);
     }catch(e){
-      return ErrorResponse<ForgetPasswordResponse>(error: RemoteException.fromDioError(e as Exception));
+      return ErrorResponse<ForgetPasswordResponse>(error: RemoteException.fromDioError(e));
     }
   }
 
@@ -29,7 +29,7 @@ class ForgetPasswordRemoteDataSourceImpl implements ForgetPasswordRemoteDataSour
       final response=await _apiClient.verifyEmail(request);
       return SuccessResponse<VerifyResetCodeResponse>(data: response);
     }catch(e){
-      return ErrorResponse<VerifyResetCodeResponse>(error: RemoteException.fromDioError(e as Exception));
+      return ErrorResponse<VerifyResetCodeResponse>(error: RemoteException.fromDioError(e));
     }
   }
 
@@ -39,7 +39,7 @@ class ForgetPasswordRemoteDataSourceImpl implements ForgetPasswordRemoteDataSour
       final response=await _apiClient.resetPassword(request);
       return SuccessResponse<ResetPasswordResponse>(data: response);
     }catch(e){
-      return ErrorResponse<ResetPasswordResponse>(error: RemoteException.fromDioError(e as Exception));
+      return ErrorResponse<ResetPasswordResponse>(error: RemoteException.fromDioError(e));
     }
   }
 

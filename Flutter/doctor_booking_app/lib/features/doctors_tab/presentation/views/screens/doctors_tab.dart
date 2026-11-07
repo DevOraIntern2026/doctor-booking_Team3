@@ -1,10 +1,13 @@
+import 'package:doctor_booking_app/core/localization/specialty_localization.dart';
 import 'package:doctor_booking_app/core/resources/app_colors.dart';
 import 'package:doctor_booking_app/core/routes/app_routes.dart';
 import 'package:doctor_booking_app/core/widgets/app_search_bar.dart';
+import 'package:doctor_booking_app/l10n/app_localizations.dart';
 import 'package:doctor_booking_app/features/doctors_tab/data/models/doctor_model.dart';
 import 'package:doctor_booking_app/features/doctors_tab/presentation/cubit/doctors_cubit.dart';
 import 'package:doctor_booking_app/features/doctors_tab/presentation/cubit/doctors_states.dart';
 import 'package:doctor_booking_app/features/doctors_tab/presentation/views/widgets/doctor_card.dart';
+import 'package:doctor_booking_app/features/doctors_tab/presentation/views/widgets/doctor_card_actions.dart';
 import 'package:doctor_booking_app/features/doctors_tab/presentation/views/widgets/doctors_filter_sheet.dart';
 import 'package:doctor_booking_app/features/doctors_tab/presentation/views/widgets/doctors_sort_sheet.dart';
 import 'package:flutter/material.dart';
@@ -117,15 +120,16 @@ class _DoctorsViewState extends State<_DoctorsView> {
               child: BlocBuilder<DoctorsCubit, DoctorsStates>(
                 builder: (context, state) {
                   return switch (state) {
-                    DoctorsInitialState() =>
-                      const Center(child: CircularProgressIndicator()),
-                    DoctorsLoadingState() =>
-                      const Center(child: CircularProgressIndicator()),
+                    DoctorsInitialState() => const Center(
+                      child: CircularProgressIndicator(),
+                    ),
+                    DoctorsLoadingState() => const Center(
+                      child: CircularProgressIndicator(),
+                    ),
                     DoctorsErrorState(:final message) => _ErrorView(
-                        message: message,
-                        onRetry: () =>
-                            context.read<DoctorsCubit>().getDoctors(),
-                      ),
+                      message: message,
+                      onRetry: () => context.read<DoctorsCubit>().getDoctors(),
+                    ),
                     DoctorsSuccessState(:final doctors) => _buildList(doctors),
                   };
                 },
@@ -147,6 +151,27 @@ class _DoctorsViewState extends State<_DoctorsView> {
     }
 
     final visible = _applyFilters(doctors);
+
+    if (visible.isEmpty && _noDoctorsInSelectedSpecialties(doctors)) {
+      // جاي من الـ AI أو التخصصات على تخصص ملوش دكاترة عندنا:
+      // بنقول ده صراحة بدل "مفيش نتائج مطابقة".
+      final l10n = AppLocalizations.of(context);
+      final specialties = _filter.specialties;
+      final name = specialties.length == 1
+          ? (l10n?.specialtyName(specialties.first) ?? specialties.first)
+          : null;
+
+      return _EmptyView(
+        title: name == null
+            ? 'مفيش أطباء في التخصصات دي دلوقتي'
+            : 'مفيش أطباء في تخصص $name دلوقتي',
+        subtitle: 'تقدر تشوف كل الأطباء المتاحين وتختار منهم.',
+        retryLabel: 'عرض كل الأطباء',
+        onRetry: () => setState(
+          () => _filter = _filter.copyWith(specialties: const <String>{}),
+        ),
+      );
+    }
 
     if (visible.isEmpty) {
       return _EmptyView(
@@ -173,11 +198,24 @@ class _DoctorsViewState extends State<_DoctorsView> {
           final doctor = visible[index];
           return DoctorCard(
             doctor: doctor,
-            onViewProfile: () {},
-            onQuickBook: () {},
+            onViewProfile: () => DoctorCardActions.openProfile(context, doctor),
+            onQuickBook: () => DoctorCardActions.quickBook(context, doctor),
           );
         },
       ),
+    );
+  }
+
+  /// التخصصات المختارة مفيهاش ولا دكتور خالص (مش الفلاتر التانية هي السبب).
+  bool _noDoctorsInSelectedSpecialties(List<DoctorModel> doctors) {
+    final selected = _filter.specialties
+        .map((specialty) => specialty.trim().toLowerCase())
+        .where((specialty) => specialty.isNotEmpty)
+        .toSet();
+    if (selected.isEmpty) return false;
+
+    return !doctors.any(
+      (doctor) => selected.contains(doctor.specialty.trim().toLowerCase()),
     );
   }
 
@@ -208,8 +246,8 @@ class _DoctorsViewState extends State<_DoctorsView> {
       if (_filter.onlyToday && !doctor.worksToday) return false;
 
       if (query.isNotEmpty) {
-        final haystack =
-            '${doctor.name} ${doctor.specialty} ${doctor.title}'.toLowerCase();
+        final haystack = '${doctor.name} ${doctor.specialty} ${doctor.title}'
+            .toLowerCase();
         if (!haystack.contains(query)) return false;
       }
 
@@ -233,9 +271,7 @@ class _DoctorsViewState extends State<_DoctorsView> {
           return first.compareTo(second);
         });
       case DoctorsSort.experience:
-        list.sort(
-          (a, b) => b.yearsOfExperience.compareTo(a.yearsOfExperience),
-        );
+        list.sort((a, b) => b.yearsOfExperience.compareTo(a.yearsOfExperience));
     }
 
     return list;
@@ -253,10 +289,7 @@ class _DoctorsViewState extends State<_DoctorsView> {
   }
 
   Future<void> _openSort() async {
-    final result = await showDoctorsSortSheet(
-      context: context,
-      current: _sort,
-    );
+    final result = await showDoctorsSortSheet(context: context, current: _sort);
 
     if (!mounted || result == null) return;
     setState(() => _sort = result);

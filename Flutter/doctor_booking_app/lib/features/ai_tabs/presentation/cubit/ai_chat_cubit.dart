@@ -12,7 +12,11 @@ class AiChatCubit extends Cubit<AiChatStates> {
 
   Future<void> sendMessage(String message) async {
     final text = message.trim();
-    if (text.isEmpty || state is AiChatLoadingState) return;
+    if (text.isEmpty ||
+        state is AiChatLoadingState ||
+        state is AiChatSentState) {
+      return;
+    }
 
     emit(const AiChatLoadingState());
 
@@ -20,12 +24,30 @@ class AiChatCubit extends Cubit<AiChatStates> {
       final response = await _repository.sendMessage(text);
       if (isClosed) return;
 
-      if (response.isFailed || response.jobId.isEmpty) {
-        emit(const AiChatErrorState(message: 'حصل خطأ، جرّب تاني.'));
+      if (!response.isFailed && response.jobId.isNotEmpty) {
+        emit(AiChatSentState(jobId: response.jobId));
         return;
       }
 
-      emit(AiChatSentState(jobId: response.jobId));
+      // الرد جه على طول من غير job_id (مثلًا رسالة اتسألت قبل كده).
+      if (!response.isFailed && response.isComplete) {
+        emit(AiChatSentState(jobId: '', immediate: response));
+        return;
+      }
+
+      // بنطبع الرد عشان لو حصل تاني نعرف السيرفر رجّع إيه بالظبط.
+      debugPrint(
+        'AiChatCubit unexpected response: success=${response.success} '
+        'status="${response.status}" job_id="${response.jobId}" '
+        'message="${response.message}"',
+      );
+      emit(
+        AiChatErrorState(
+          message: response.message.isNotEmpty
+              ? response.message
+              : 'حصل خطأ، جرّب تاني.',
+        ),
+      );
     } catch (e, s) {
       if (isClosed) return;
       debugPrint('AiChatCubit error: $e\n$s');

@@ -32,7 +32,11 @@ abstract class DoctorsSheetStyle {
 
 /// الإطار الخارجي للشيت: خلفية فاتحة + عنوان + زرار قفل.
 class DoctorsSheetFrame extends StatelessWidget {
-  const DoctorsSheetFrame({super.key, required this.title, required this.child});
+  const DoctorsSheetFrame({
+    super.key,
+    required this.title,
+    required this.child,
+  });
 
   final String title;
   final Widget child;

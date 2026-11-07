@@ -59,9 +59,9 @@ class AppointmentDetailsScreen extends StatelessWidget {
                       Column(
                         crossAxisAlignment:CrossAxisAlignment.start,
                         children:[
-                          Text(appointment.doctor!.fullName!,style:Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),maxLines:2),
+                          Text(appointment.doctor?.fullName ?? '',style:Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),maxLines:2),
                           SizedBox(height: 0.01*height,),
-                          Text(appointment.doctor!.speciality ?? '',style:Theme.of(context).textTheme.labelMedium?.copyWith(fontSize:12,color:AppColors.blackColor,fontWeight: FontWeight.w400),maxLines:2),
+                          Text(appointment.doctor?.speciality ?? '',style:Theme.of(context).textTheme.labelMedium?.copyWith(fontSize:12,color:AppColors.blackColor,fontWeight: FontWeight.w400),maxLines:2),
                         ]
                       )
                     ]
@@ -105,7 +105,7 @@ class AppointmentDetailsScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children:[
                       Text(AppLocalizations.of(context)!.clinic,style:Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize:12,color:AppColors.greyColor)),
-                      Text(appointment.doctor!.clinicAddress?? '',style:Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize:14)),
+                      Text(appointment.doctor?.clinicAddress ?? '',style:Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize:14)),
                     ]
                   ),
                   SizedBox(height: 0.01*height,),

@@ -15,10 +15,10 @@ class ProfileTabRemoteDataSourceImpl implements ProfileTabRemoteDataSourceContra
       await _apiClient.logout();
       await _secureStorage.deleteToken();
       return SuccessResponse(data: null);
-    } catch (e) {
-      await _secureStorage.deleteToken(); 
-      
-      return ErrorResponse(error: RemoteException.fromDioError(e as Exception));
+    } on Exception catch (e) {
+      // حتى لو الطلب فشل بنمسح التوكن، فالمستخدم بيعتبر خرج.
+      await _secureStorage.deleteToken();
+      return ErrorResponse(error: RemoteException.fromDioError(e));
     }
   }
 

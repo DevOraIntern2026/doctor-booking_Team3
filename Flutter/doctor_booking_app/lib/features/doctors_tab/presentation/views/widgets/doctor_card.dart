@@ -169,17 +169,26 @@ class _Photo extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           _image(),
-          if (doctor.worksToday)
-            const Positioned(
-              top: 10,
-              left: 10,
-              child: _AvailabilityBadge(),
+          // الصورة واضحة من فوق، وكل ما تنزل الأبيض يغطي عليها
+          // لحد ما تدخل في خلفية الكارت من غير خط فاصل.
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0x00FFFFFF),
+                  Color(0x00FFFFFF),
+                  Color(0xB3FFFFFF),
+                  Color(0xFFFFFFFF),
+                ],
+                stops: [0.0, 0.35, 0.75, 1.0],
+              ),
             ),
-          Positioned(
-            top: 10,
-            right: 10,
-            child: _RatingBadge(doctor: doctor),
           ),
+          if (doctor.worksToday)
+            const Positioned(top: 10, left: 10, child: _AvailabilityBadge()),
+          Positioned(top: 10, right: 10, child: _RatingBadge(doctor: doctor)),
         ],
       ),
     );
@@ -213,10 +222,7 @@ class _RatingBadge extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 6,
-          ),
+          BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 6),
         ],
       ),
       child: Row(

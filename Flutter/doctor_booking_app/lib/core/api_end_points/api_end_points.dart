@@ -26,4 +26,6 @@ abstract class ApiEndPoints {
   static const String logout='auth/logout';
   static const String editProfile='user/profile';
   static const String uploadAvatar='user/avatar';
+  // التأمين الطبي: POST للإضافة (وبعدين GET / PUT / DELETE على نفس الـ path)
+  static const String insurance='insurance';
 }

@@ -14,16 +14,27 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// ٢. الصفحة تظهر ومكان الرد loading، وإحنا بنعمل polling كل ثانية ونص.
 /// ٣. أول ما الـ AI يخلص بنعرض التخصص المقترح.
 class AiResponse extends StatelessWidget {
-  const AiResponse({super.key, required this.jobId, this.repository});
+  const AiResponse({
+    super.key,
+    required this.jobId,
+    this.initialResponse,
+    this.repository,
+  });
 
   final String jobId;
+
+  /// الرد لو وصل على طول من غير job_id.
+  final AiChatResponseModel? initialResponse;
   final AiChatRepository? repository;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) =>
-          AiResponseCubit(jobId: jobId, repository: repository)..start(),
+      create: (_) => AiResponseCubit(
+        jobId: jobId,
+        initialResponse: initialResponse,
+        repository: repository,
+      )..start(),
       child: const _AiResponseView(),
     );
   }
@@ -50,9 +61,8 @@ class _AiResponseView extends StatelessWidget {
                 ),
                 AiResponseSuccessState(:final reply, :final result) =>
                   _ResultView(reply: reply, result: result),
-                AiResponseErrorState(:final message) => _ErrorView(
-                  message: message,
-                ),
+                AiResponseErrorState(:final message, :final canRetry) =>
+                  _ErrorView(message: message, canRetry: canRetry),
               },
             );
           },
@@ -298,9 +308,13 @@ class _ResultView extends StatelessWidget {
               danger: true,
               icon: Icons.emergency_outlined,
               boldPrefix: 'تنبيه عاجل:',
-              text: result.whenToSeekCare.isNotEmpty
+              // نص الـ AI بيرجع بلغة رسالة المستخدم؛ لو مش عربي
+              // نستخدم رسالة عربي ثابتة عشان الكارت ميبقاش مخلوط.
+              text:
+                  result.whenToSeekCare.isNotEmpty &&
+                      _isArabic(result.whenToSeekCare)
                   ? result.whenToSeekCare
-                  : 'الأعراض دي محتاجة اهتمام سريع، توجه لأقرب قسم طوارئ.',
+                  : 'الأعراض دي محتاجة اهتمام سريع. لو الألم شديد أو بيزيد أو معاه ضيق تنفس أو دوخة، توجه فورًا لأقرب قسم طوارئ.',
             )
           : _disclaimer,
       primary: AiPrimaryButton(
@@ -407,9 +421,10 @@ class _ReplyCard extends StatelessWidget {
 // ---------------- خطأ ----------------
 
 class _ErrorView extends StatelessWidget {
-  const _ErrorView({required this.message});
+  const _ErrorView({required this.message, required this.canRetry});
 
   final String message;
+  final bool canRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -441,10 +456,17 @@ class _ErrorView extends StatelessWidget {
       ),
       card: const SizedBox.shrink(),
       notice: _disclaimer,
-      primary: AiPrimaryButton(
-        label: 'حاول تاني',
-        onPressed: () => context.read<AiResponseCubit>().retry(),
-      ),
+      // لو الإعادة مش هتفرق، الزرار الأساسي يرجّعه يكتب الأعراض تاني.
+      showResearch: canRetry,
+      primary: canRetry
+          ? AiPrimaryButton(
+              label: 'حاول تاني',
+              onPressed: () => context.read<AiResponseCubit>().retry(),
+            )
+          : AiPrimaryButton(
+              label: 'إعادة البحث',
+              onPressed: () => Navigator.of(context).maybePop(),
+            ),
     );
   }
 }

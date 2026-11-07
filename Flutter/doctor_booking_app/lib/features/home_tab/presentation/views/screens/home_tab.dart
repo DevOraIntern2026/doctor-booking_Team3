@@ -8,11 +8,14 @@ import 'package:doctor_booking_app/features/home/presentation/view_model/home_vi
 import 'package:doctor_booking_app/features/home_tab/presentation/view_model/home_tab_events.dart';
 import 'package:doctor_booking_app/features/home_tab/presentation/view_model/home_tab_states.dart';
 import 'package:doctor_booking_app/features/home_tab/presentation/view_model/home_tab_view_model.dart';
-import 'package:doctor_booking_app/features/home_tab/presentation/views/widgets/doctor_card.dart';
+import 'package:doctor_booking_app/features/doctors_tab/presentation/views/widgets/doctor_card.dart';
+import 'package:doctor_booking_app/features/doctors_tab/presentation/views/widgets/doctor_card_actions.dart';
+import 'package:doctor_booking_app/features/home_tab/presentation/mappers/doctor_entity_mapper.dart';
 import 'package:doctor_booking_app/features/home_tab/presentation/views/widgets/speciality_card.dart';
 import 'package:doctor_booking_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:doctor_booking_app/core/widgets/app_search_bar.dart';
 
 class HomeTab extends StatefulWidget {
   const HomeTab({super.key});
@@ -134,15 +137,12 @@ class _HomeTabState extends State<HomeTab> {
                       SizedBox(height: 0.015 * height),
                       Text(AppLocalizations.of(context)!.search_instruction, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: AppColors.greyColor)),
                       SizedBox(height: 0.02 * height),
-                      TextFormField(
+                      AppSearchBar(
+                        hintText: AppLocalizations.of(context)!.search_hint,
                         readOnly: true,
-                        onTap: () {},
-                        decoration: InputDecoration(
-                          filled: true,
-                          fillColor: AppColors.pinputBgWhiteColor,
-                          hintText: AppLocalizations.of(context)!.search_hint,
-                          prefixIcon: Icon(Icons.search, color: AppColors.greyColor)
-                        ),
+                        onTap: () {
+                          Navigator.of(context).pushNamed(AppRoutes.search);
+                        },
                       ),
                       SizedBox(height: 0.01 * height,)
                     ],
@@ -155,7 +155,9 @@ class _HomeTabState extends State<HomeTab> {
                   children: [
                     Text(AppLocalizations.of(context)!.specialities, style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),),
                     TextButton(
-                      onPressed: () {}, 
+                      onPressed: () {
+                        Navigator.of(context).pushNamed(AppRoutes.categories);
+                      }, 
                       child: Text(AppLocalizations.of(context)!.view_all_specialities, style: Theme.of(context).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w400),)
                     ),
                   ],
@@ -224,7 +226,9 @@ class _HomeTabState extends State<HomeTab> {
                           foregroundColor: AppColors.blackColor,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))
                         ),
-                        onPressed: () {}, 
+                        onPressed: () {
+                          Navigator.of(context).pushNamed(AppRoutes.aiScreen);
+                        }, 
                         child: Text(AppLocalizations.of(context)!.try_it, style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: 14))
                       )
                     ],
@@ -255,15 +259,32 @@ class _HomeTabState extends State<HomeTab> {
                     } else if (state.availableDoctorsState?.isLoading == false && state.availableDoctorsState!.data!.isEmpty) {
                       return Center(child: Text(AppLocalizations.of(context)!.no_available_doctors, style: Theme.of(context).textTheme.bodyMedium));
                     } else if (state.availableDoctorsState?.data != null) {
-                      return SizedBox(
-                        height: 0.4 * height,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          itemBuilder: (context, index) {
-                            return DoctorCard(doctorEntity: state.availableDoctorsState!.data![index]);
-                          }, 
-                          separatorBuilder: (context, index) => SizedBox(width: 0.04 * width), 
-                          itemCount: state.availableDoctorsState!.data!.length
+                      // نفس كارت شاشة الأطباء عشان الزراير تشتغل بنفس الطريقة.
+                      // Row مش ListView بارتفاع ثابت، عشان الكارت ياخد طوله
+                      // الطبيعي وميحصلش overflow مع أي حجم خط.
+                      final doctors = state.availableDoctorsState!.data!;
+                      return SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            for (var i = 0; i < doctors.length; i++) ...[
+                              if (i > 0) SizedBox(width: 0.04 * width),
+                              SizedBox(
+                                width: 0.8 * width,
+                                child: Builder(
+                                  builder: (context) {
+                                    final doctor = doctors[i].toCardModel();
+                                    return DoctorCard(
+                                      doctor: doctor,
+                                      onViewProfile: () => DoctorCardActions.openProfile(context, doctor),
+                                      onQuickBook: () => DoctorCardActions.quickBook(context, doctor),
+                                    );
+                                  },
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
                       );
                     }

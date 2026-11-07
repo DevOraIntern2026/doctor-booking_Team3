@@ -33,7 +33,36 @@ class _RegisterScreenState extends State<RegisterScreen> {
       body: SafeArea(
         child: BlocProvider<RegisterViewModel>(
           create: (context) => viewModel,
+          // كل listener بيسمع لتغيير حالته بس؛ من غير كده أي emit تاني
+          // (زي إظهار الباسورد أو علامة الموافقة) كان بيعيد تشغيله ويقفل الشاشة بالغلط.
+          child: BlocListener<RegisterViewModel,RegisterStates>(
+            listenWhen: (previous, current) => previous.googleState != current.googleState,
+            listener: (context, state) {
+              if(state.googleState?.isLoading==true){
+                DialogUtils.showLoading(context: context, loadingText: AppLocalizations.of(context)!.loading);
+              }else if(state.googleState?.isLoading==false && state.googleState?.data!=null){
+                DialogUtils.removeLoading(context: context);
+                DialogUtils.showMessage(
+                  context: context,
+                  title: AppLocalizations.of(context)!.success, 
+                  message: AppLocalizations.of(context)!.user_sign_in_success,
+                  posActionName: AppLocalizations.of(context)!.ok,
+                  posAction: () {
+                    Navigator.pushReplacementNamed(context, AppRoutes.home);
+                  },
+                );
+              }else if(state.googleState?.isLoading==false && state.googleState?.errorMessage!=null){
+                DialogUtils.removeLoading(context: context);
+                DialogUtils.showMessage(
+                  context: context,
+                  title: AppLocalizations.of(context)!.failure, 
+                  message: state.googleState!.errorMessage!,
+                  negActionName: AppLocalizations.of(context)!.cancel
+                );
+              }
+            },
           child: BlocConsumer<RegisterViewModel,RegisterStates>(
+            listenWhen: (previous, current) => previous.registerState != current.registerState,
             builder: (context, state) {
               return SingleChildScrollView(
                 padding: EdgeInsets.symmetric(horizontal: 0.04*width),
@@ -243,29 +272,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   negActionName: AppLocalizations.of(context)!.cancel,
                 );
               }
-              if(state.googleState?.isLoading==true){
-                DialogUtils.showLoading(context: context, loadingText: AppLocalizations.of(context)!.loading);
-              }else if(state.googleState?.isLoading==false && state.googleState?.data!=null){
-                DialogUtils.removeLoading(context: context);
-                DialogUtils.showMessage(
-                  context: context,
-                  title: AppLocalizations.of(context)!.success, 
-                  message: AppLocalizations.of(context)!.user_sign_in_success,
-                  posActionName: AppLocalizations.of(context)!.ok,
-                  posAction: () {
-                    Navigator.pushReplacementNamed(context, AppRoutes.home);
-                  },
-                );
-              }else if(state.googleState?.isLoading==false && state.googleState?.errorMessage!=null){
-                DialogUtils.removeLoading(context: context);
-                DialogUtils.showMessage(
-                  context: context,
-                  title: AppLocalizations.of(context)!.failure, 
-                  message: state.googleState!.errorMessage!,
-                  negActionName: AppLocalizations.of(context)!.cancel
-                );
-              }
             },
+          ),
           ),
         )
       ),
