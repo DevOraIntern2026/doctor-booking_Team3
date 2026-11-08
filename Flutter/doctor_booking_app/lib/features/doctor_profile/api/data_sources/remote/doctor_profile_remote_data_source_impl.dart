@@ -1,6 +1,8 @@
 import 'package:doctor_booking_app/config/base_response/base_response.dart';
 import 'package:doctor_booking_app/config/errors/app_exception.dart';
+import 'package:doctor_booking_app/features/appointments_tab/data/models/appointment_dto.dart';
 import 'package:doctor_booking_app/features/doctor_profile/api/api_client/doctor_profile_api_client.dart';
+import 'package:doctor_booking_app/features/doctor_profile/data/models/book_appointment_request_dto.dart';
 import 'package:doctor_booking_app/features/doctor_profile/data/models/get_doctor_schedule_response.dart';
 import 'package:injectable/injectable.dart';
 
@@ -61,6 +63,32 @@ class DoctorProfileRemoteDataSourceImpl
       );
     } on Exception catch (e) {
       return ErrorResponse<DoctorScheduleDto>(
+        error: RemoteException.fromDioError(e),
+      );
+    }
+  }
+
+  @override
+  Future<BaseResponse<AppointmentDto>> bookAppointment(
+      BookAppointmentRequestDto request,
+      ) async {
+    try {
+      final response = await _apiClient.bookAppointment(request);
+      final appointment = response.data;
+
+      if (appointment == null) {
+        return ErrorResponse<AppointmentDto>(
+          error: RemoteException(
+            message: response.message ?? 'Booking failed',
+          ),
+        );
+      }
+
+      return SuccessResponse<AppointmentDto>(
+        data: appointment,
+      );
+    } on Exception catch (e) {
+      return ErrorResponse<AppointmentDto>(
         error: RemoteException.fromDioError(e),
       );
     }

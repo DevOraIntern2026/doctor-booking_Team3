@@ -3,6 +3,8 @@ import 'package:doctor_booking_app/features/ai_tabs/data/models/ai_chat_response
 import 'package:doctor_booking_app/features/ai_tabs/presentation/view/ai_chat.dart';
 import 'package:doctor_booking_app/features/ai_tabs/presentation/view/ai_response.dart';
 import 'package:doctor_booking_app/features/ai_tabs/presentation/view/ai_screen1.dart';
+import 'package:doctor_booking_app/features/appointments_tab/domain/entities/appointment_entity.dart';
+import 'package:doctor_booking_app/features/appointments_tab/presentation/views/screens/appointment_details_screen.dart';
 import 'package:doctor_booking_app/features/auth/login/presentation/views/screens/login_screen.dart';
 import 'package:doctor_booking_app/features/auth/forget_password/presentation/forget_password/views/screens/forget_password_screen.dart';
 import 'package:doctor_booking_app/features/auth/forget_password/presentation/reset_password/views/screens/reset_password_screen.dart';
@@ -89,6 +91,14 @@ class RouteGenerator {
         return MaterialPageRoute(
           builder: (_) => DoctorProfileScreen(doctorId: doctorId),
         );
+      case AppRoutes.appointmentDetails:
+        final appointment = settings.arguments;
+        if (appointment is! AppointmentEntity) {
+          return unDefinedRoute();
+        }
+        return MaterialPageRoute(
+          builder: (_) => AppointmentDetailsScreen(appointment: appointment),
+        );
       case AppRoutes.insurance:
         return MaterialPageRoute(builder: (_) => const InsuranceScreen());
       case AppRoutes.createInsurance:
@@ -100,7 +110,7 @@ class RouteGenerator {
           ),
         );
       default:
-        return unDefinedRoute();
+        return MaterialPageRoute(builder: (context) => const HomeScreen());
     }
   }
 

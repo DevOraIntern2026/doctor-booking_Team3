@@ -23,6 +23,8 @@ abstract class ApiEndPoints {
   static const String doctorProfile = 'doctors/{id}';
   static const String doctorSchedule = 'doctors/{id}/schedule';
   static const String getUserAppointments='user/appointments';
+  static const String bookAppointment = 'appointments/book';
+  static const String cancelAppointment = 'appointments/{id}/cancel';
   static const String logout='auth/logout';
   static const String editProfile='user/profile';
   static const String uploadAvatar='user/avatar';

@@ -54,15 +54,38 @@ class AppointmentDetailsScreen extends StatelessWidget {
                   Row(
                     crossAxisAlignment:CrossAxisAlignment.start,
                     children:[
-                      Image.network(appointment.doctor?.image ?? '',width: 0.17*width,height: 0.17*width,),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: appointment.doctor?.image != null && appointment.doctor!.image!.isNotEmpty
+                            ? Image.network(
+                                appointment.doctor!.image!,
+                                width: 0.17 * width,
+                                height: 0.17 * width,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) => Container(
+                                  width: 0.17 * width,
+                                  height: 0.17 * width,
+                                  color: AppColors.activeBgNavBarColor,
+                                  child: const Icon(Icons.person, color: AppColors.greyColor),
+                                ),
+                              )
+                            : Container(
+                                width: 0.17 * width,
+                                height: 0.17 * width,
+                                color: AppColors.activeBgNavBarColor,
+                                child: const Icon(Icons.person, color: AppColors.greyColor),
+                              ),
+                      ),
                       SizedBox(width: 0.03*width,),
-                      Column(
-                        crossAxisAlignment:CrossAxisAlignment.start,
-                        children:[
-                          Text(appointment.doctor?.fullName ?? '',style:Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),maxLines:2),
-                          SizedBox(height: 0.01*height,),
-                          Text(appointment.doctor?.speciality ?? '',style:Theme.of(context).textTheme.labelMedium?.copyWith(fontSize:12,color:AppColors.blackColor,fontWeight: FontWeight.w400),maxLines:2),
-                        ]
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment:CrossAxisAlignment.start,
+                          children:[
+                            Text(appointment.doctor?.fullName ?? '',style:Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),maxLines:2),
+                            SizedBox(height: 0.01*height,),
+                            Text(appointment.doctor?.speciality ?? '',style:Theme.of(context).textTheme.labelMedium?.copyWith(fontSize:12,color:AppColors.blackColor,fontWeight: FontWeight.w400),maxLines:2),
+                          ]
+                        ),
                       )
                     ]
                   ),
@@ -105,7 +128,13 @@ class AppointmentDetailsScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children:[
                       Text(AppLocalizations.of(context)!.clinic,style:Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize:12,color:AppColors.greyColor)),
-                      Text(appointment.doctor?.clinicAddress ?? '',style:Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize:14)),
+                      Expanded(
+                        child: Text(
+                          appointment.doctor?.clinicAddress ?? '',
+                          textAlign: TextAlign.end,
+                          style:Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize:14),
+                        ),
+                      ),
                     ]
                   ),
                   SizedBox(height: 0.01*height,),
@@ -215,7 +244,51 @@ class AppointmentDetailsScreen extends StatelessWidget {
                     )
                   ),
                   onPressed: () {
-                    
+                    showModalBottomSheet(
+                      context: context,
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                      ),
+                      builder: (ctx) => Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                const Icon(Icons.location_on, color: AppColors.blueColor, size: 24),
+                                const SizedBox(width: 8),
+                                Text(
+                                  AppLocalizations.of(context)!.clinic,
+                                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              [
+                                appointment.doctor?.clinicName,
+                                appointment.doctor?.clinicAddress,
+                                appointment.doctor?.area,
+                                appointment.doctor?.governorate,
+                              ].whereType<String>().where((v) => v.trim().isNotEmpty).join('، '),
+                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: 14),
+                            ),
+                            const SizedBox(height: 20),
+                            SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton(
+                                onPressed: () => Navigator.pop(ctx),
+                                child: Text(AppLocalizations.of(context)!.ok),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
                   }, 
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -242,7 +315,34 @@ class AppointmentDetailsScreen extends StatelessWidget {
                     )
                   ),
                   onPressed: () {
-                    
+                    showDialog(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        title: Text(AppLocalizations.of(context)!.cancel_appointment),
+                        content: Text(AppLocalizations.of(context)!.cancellation_hint),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx),
+                            child: Text(AppLocalizations.of(context)!.cancel),
+                          ),
+                          TextButton(
+                            onPressed: () {
+                              Navigator.pop(ctx);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(AppLocalizations.of(context)!.cancel_appointment),
+                                  backgroundColor: AppColors.blueColor,
+                                ),
+                              );
+                            },
+                            child: Text(
+                              AppLocalizations.of(context)!.ok,
+                              style: const TextStyle(color: AppColors.redColor),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
                   }, 
                   child: Text(AppLocalizations.of(context)!.cancel_appointment,style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.redColor),)
                 ),

@@ -1,4 +1,7 @@
 import 'package:doctor_booking_app/config/base_response/base_response.dart';
+import 'package:doctor_booking_app/features/appointments_tab/data/models/appointment_dto.dart';
+import 'package:doctor_booking_app/features/appointments_tab/domain/entities/appointment_entity.dart';
+import 'package:doctor_booking_app/features/doctor_profile/data/models/book_appointment_request_dto.dart';
 import 'package:doctor_booking_app/features/doctor_profile/domain/entities/doctor_profile_entity.dart';
 import 'package:doctor_booking_app/features/doctor_profile/domain/repos/doctor_profile_repo_contract.dart';
 import 'package:injectable/injectable.dart';
@@ -31,6 +34,7 @@ class DoctorProfileRepoImpl implements DoctorProfileRepoContract {
         );
     }
   }
+
   @override
   Future<BaseResponse<DoctorScheduleEntity>> getDoctorSchedule(
       String doctorId,
@@ -45,6 +49,37 @@ class DoctorProfileRepoImpl implements DoctorProfileRepoContract {
 
       case ErrorResponse<DoctorScheduleDto>():
         return ErrorResponse<DoctorScheduleEntity>(
+          error: response.error,
+        );
+    }
+  }
+
+  @override
+  Future<BaseResponse<AppointmentEntity>> bookAppointment({
+    required String doctorId,
+    required String appointmentDate,
+    required String appointmentTime,
+    String? notes,
+    bool useInsurance = false,
+  }) async {
+    final request = BookAppointmentRequestDto(
+      doctorId: doctorId,
+      appointmentDate: appointmentDate,
+      appointmentTime: appointmentTime,
+      notes: notes,
+      useInsurance: useInsurance,
+    );
+
+    final response = await _remoteDataSource.bookAppointment(request);
+
+    switch (response) {
+      case SuccessResponse<AppointmentDto>():
+        return SuccessResponse<AppointmentEntity>(
+          data: response.data.toEntity(),
+        );
+
+      case ErrorResponse<AppointmentDto>():
+        return ErrorResponse<AppointmentEntity>(
           error: response.error,
         );
     }
