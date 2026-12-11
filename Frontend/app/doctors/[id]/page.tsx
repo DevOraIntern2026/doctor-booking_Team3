@@ -2,11 +2,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { doctors } from "@/data/doctors";
+import { getDoctors } from "@/lib/api";
+import type { Doctor } from "@/lib/api";
 import DoctorProfileTabs from "@/components/doctors/DoctorProfileTabs";
-type Doctor = (typeof doctors)[number] & {
-  city?: string;
-};
+
 
 type DoctorPageProps = {
   params: Promise<{ id: string }>;
@@ -67,7 +66,7 @@ export default async function DoctorProfilePage({
 }: DoctorPageProps) {
   const { id } = await params;
 
-  const doctorList = doctors as Doctor[];
+  const doctorList: Doctor[] = await getDoctors();
 
   const doctor = doctorList.find(
     (item) => String(item.id) === id

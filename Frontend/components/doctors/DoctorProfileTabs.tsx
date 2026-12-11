@@ -5,7 +5,7 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import AuthPromptModal from "@/components/auth/AuthPromptModal";
 type DoctorProfile = {
-  id: number;
+    id: string | number;
   name: string;
   specialty: string;
   rating: number;
