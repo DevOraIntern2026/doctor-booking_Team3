@@ -3,7 +3,7 @@
 
 import { useMemo, useState } from "react";
 import DoctorCard from "./DoctorCard";
-import { doctors } from "@/data/doctors";
+import type { Doctor } from "@/lib/api";
 
 /* =========================
    Filter Options
@@ -35,16 +35,14 @@ type AvailabilityFilter = "all" | "today";
 
 type SortOption = "recommended" | "rating" | "price";
 
-type DirectoryDoctor = (typeof doctors)[number] & {
-  city?: string;
-};
+
 
 type DoctorsDirectoryProps = {
+  doctors: Doctor[];
   initialQuery?: string;
   initialCity?: string;
 };
 
-const doctorList = doctors as DirectoryDoctor[];
 
 /* =========================
    Text Normalization
@@ -64,6 +62,7 @@ function normalize(value: string): string {
 ========================= */
 
 export default function DoctorsDirectory({
+  doctors: doctorList,
   initialQuery = "",
   initialCity = "",
 }: DoctorsDirectoryProps) {
