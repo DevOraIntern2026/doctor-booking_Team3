@@ -113,3 +113,4 @@ export function AdminGatewayComponent({
         </div>
     );
 }
+export default AdminGatewayComponent;
