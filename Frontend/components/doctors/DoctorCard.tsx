@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 type Doctor = {
-  id: number;
+  id: string | number;
   name: string;
   specialty: string;
   rating: number;
