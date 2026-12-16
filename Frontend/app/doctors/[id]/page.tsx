@@ -1,11 +1,8 @@
-
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getDoctors } from "@/lib/api";
-import type { Doctor } from "@/lib/api";
+import { getDoctors, getReviews, getSchedule } from "@/lib/api";
 import DoctorProfileTabs from "@/components/doctors/DoctorProfileTabs";
-
 
 type DoctorPageProps = {
   params: Promise<{ id: string }>;
@@ -43,13 +40,7 @@ function ClockIcon() {
       className="h-4 w-4 shrink-0"
       aria-hidden="true"
     >
-      <circle
-        cx="12"
-        cy="12"
-        r="9"
-        stroke="currentColor"
-        strokeWidth="1.7"
-      />
+      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.7" />
       <path
         d="M12 7V12L15 14"
         stroke="currentColor"
@@ -61,52 +52,32 @@ function ClockIcon() {
   );
 }
 
-export default async function DoctorProfilePage({
-  params,
-}: DoctorPageProps) {
+export default async function DoctorProfilePage({ params }: DoctorPageProps) {
   const { id } = await params;
 
-  const doctorList: Doctor[] = await getDoctors();
-
-  const doctor = doctorList.find(
-    (item) => String(item.id) === id
-  );
+  const doctorList = await getDoctors();
+  const doctor = doctorList.find((item) => String(item.id) === id);
 
   if (!doctor) {
     notFound();
   }
+
+  const [reviewsData, scheduleDays] = await Promise.all([
+    getReviews(id),
+    getSchedule(id),
+  ]);
 
   const city = doctor.city || "لم تحدد المحافظة";
 
   return (
     <main
       dir="rtl"
-      className="
-        min-h-screen
-        bg-[#F7FAFC]
-        px-3
-        py-5
-        sm:px-5
-        sm:py-7
-        lg:px-8
-      "
+      className="min-h-screen bg-[#F7FAFC] px-3 py-5 sm:px-5 sm:py-7 lg:px-8"
     >
       <div className="mx-auto max-w-[1240px]">
-
         {/* Breadcrumb */}
         <nav aria-label="مسار التنقل" className="mb-4">
-          <ol
-            className="
-              flex
-              flex-wrap
-              items-center
-              gap-2
-              font-cairo
-              text-[10px]
-              font-medium
-              sm:text-[11px]
-            "
-          >
+          <ol className="flex flex-wrap items-center gap-2 font-cairo text-[10px] font-medium sm:text-[11px]">
             <li>
               <Link
                 href="/landing"
@@ -133,48 +104,19 @@ export default async function DoctorProfilePage({
               ›
             </li>
 
-            <li
-              aria-current="page"
-              className="font-bold text-[#555555]"
-            >
+            <li aria-current="page" className="font-bold text-[#555555]">
               {doctor.name}
             </li>
           </ol>
         </nav>
 
-        {/* Main Content + Booking Sidebar */}
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
-
           {/* Main Column */}
           <div className="min-w-0 flex-1 space-y-3">
-
             {/* Doctor Summary */}
-            <section
-              className="
-                rounded-[10px]
-                border
-                border-[#E5EAF0]
-                bg-white
-                p-3
-                sm:p-4
-              "
-            >
+            <section className="rounded-[10px] border border-[#E5EAF0] bg-white p-3 sm:p-4">
               <div className="flex items-center gap-3">
-
-                {/* Doctor Image */}
-                <div
-                  className="
-                    relative
-                    h-[64px]
-                    w-[64px]
-                    shrink-0
-                    overflow-hidden
-                    rounded-[8px]
-                    bg-[#E8F1F0]
-                    sm:h-[76px]
-                    sm:w-[76px]
-                  "
-                >
+                <div className="relative h-[64px] w-[64px] shrink-0 overflow-hidden rounded-[8px] bg-[#E8F1F0] sm:h-[76px] sm:w-[76px]">
                   <Image
                     src={doctor.image}
                     alt={doctor.name}
@@ -185,18 +127,8 @@ export default async function DoctorProfilePage({
                   />
                 </div>
 
-                {/* Doctor Information */}
                 <div className="min-w-0 flex-1">
-                  <h1
-                    className="
-                      font-cairo
-                      text-[13px]
-                      font-bold
-                      leading-6
-                      text-[#252525]
-                      sm:text-[15px]
-                    "
-                  >
+                  <h1 className="font-cairo text-[13px] font-bold leading-6 text-[#252525] sm:text-[15px]">
                     {doctor.name}
                   </h1>
 
@@ -224,24 +156,18 @@ export default async function DoctorProfilePage({
               </div>
             </section>
 
-            {/* All tab content is managed by this component */}
-            <DoctorProfileTabs doctor={doctor} />
+            <DoctorProfileTabs
+              doctor={doctor}
+              reviews={reviewsData.reviews}
+              ratingAverage={reviewsData.average}
+              ratingCount={reviewsData.count}
+              scheduleDays={scheduleDays}
+            />
           </div>
 
           {/* Booking Sidebar */}
-          <aside
-            className="
-              w-full
-              shrink-0
-              lg:sticky
-              lg:top-24
-              lg:w-[225px]
-              xl:w-[260px]
-            "
-          >
+          <aside className="w-full shrink-0 lg:sticky lg:top-24 lg:w-[225px] xl:w-[260px]">
             <div className="overflow-hidden rounded-[10px] border border-[#E5EAF0] bg-white">
-
-              {/* Price + Availability */}
               <div className="p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div>
@@ -255,22 +181,7 @@ export default async function DoctorProfilePage({
                   </div>
 
                   {doctor.available && (
-                    <span
-                      className="
-                        inline-flex
-                        shrink-0
-                        items-center
-                        gap-1
-                        rounded-full
-                        bg-[#E1F6F4]
-                        px-2
-                        py-1
-                        font-cairo
-                        text-[8px]
-                        font-medium
-                        text-[#2E9A93]
-                      "
-                    >
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#E1F6F4] px-2 py-1 font-cairo text-[8px] font-medium text-[#2E9A93]">
                       <span className="h-1.5 w-1.5 rounded-full bg-[#39C0B8]" />
                       متاح اليوم
                     </span>
@@ -291,25 +202,7 @@ export default async function DoctorProfilePage({
 
                 <Link
                   href={`/doctors/${doctor.id}/booking`}
-                  className="
-                    mt-5
-                    flex
-                    min-h-[40px]
-                    w-full
-                    items-center
-                    justify-center
-                    rounded-[7px]
-                    bg-[#244CB5]
-                    px-3
-                    font-cairo
-                    text-[11px]
-                    font-bold
-                    text-white
-                    transition-colors
-                    duration-200
-                    hover:bg-[#1F419F]
-                    active:bg-[#183783]
-                  "
+                  className="mt-5 flex min-h-[40px] w-full items-center justify-center rounded-[7px] bg-[#244CB5] px-3 font-cairo text-[11px] font-bold text-white transition-colors duration-200 hover:bg-[#1F419F] active:bg-[#183783]"
                 >
                   احجز موعدك
                 </Link>
