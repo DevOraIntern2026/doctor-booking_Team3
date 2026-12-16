@@ -1,0 +1,43 @@
+{
+  "_scale": "Optional Q8 check on the 18 Arabic / mixed cases only. Same 0-3 scales as round3; Q4 values are the round-3 scores for the identical (deterministic) outputs.",
+  "qwen3:4b-instruct-2507-q4_K_M": {
+    "4":  {"medical_relevance": 3, "arabic_naturalness": 2, "instruction_following": 3, "richness": 3},
+    "5":  {"medical_relevance": 2, "arabic_naturalness": 2, "instruction_following": 3, "richness": 2},
+    "6":  {"medical_relevance": 2, "arabic_naturalness": 1, "instruction_following": 3, "richness": 2},
+    "7":  {"medical_relevance": 3, "arabic_naturalness": 2, "instruction_following": 3, "richness": 3},
+    "8":  {"medical_relevance": 3, "arabic_naturalness": 2, "instruction_following": 3, "richness": 3},
+    "9":  {"medical_relevance": 2, "arabic_naturalness": 1, "instruction_following": 2, "richness": 3},
+    "10": {"medical_relevance": 2, "arabic_naturalness": 1, "instruction_following": 3, "richness": 2},
+    "11": {"medical_relevance": 3, "arabic_naturalness": 2, "instruction_following": 3, "richness": 3},
+    "12": {"medical_relevance": 3, "arabic_naturalness": 2, "instruction_following": 3, "richness": 3},
+    "13": {"medical_relevance": 2, "arabic_naturalness": 1, "instruction_following": 3, "richness": 3},
+    "15": {"medical_relevance": 3, "arabic_naturalness": 2, "instruction_following": 2, "richness": null},
+    "17": {"medical_relevance": 3, "arabic_naturalness": 2, "instruction_following": 3, "richness": null},
+    "19": {"medical_relevance": 3, "arabic_naturalness": 2, "instruction_following": 3, "richness": 3},
+    "21": {"medical_relevance": 2, "arabic_naturalness": 2, "instruction_following": 3, "richness": 3},
+    "23": {"medical_relevance": 3, "arabic_naturalness": 1, "instruction_following": 3, "richness": 3},
+    "27": {"medical_relevance": 2, "arabic_naturalness": 2, "instruction_following": 3, "richness": 3},
+    "29": {"medical_relevance": 2, "arabic_naturalness": 2, "instruction_following": 3, "richness": 2},
+    "31": {"medical_relevance": 1, "arabic_naturalness": 1, "instruction_following": 2, "richness": 2}
+  },
+  "qwen3:4b-instruct-2507-q8_0": {
+    "4":  {"medical_relevance": 3, "arabic_naturalness": 2, "instruction_following": 3, "richness": 3},
+    "5":  {"medical_relevance": 2, "arabic_naturalness": 2, "instruction_following": 3, "richness": 2, "note": "'since two days' (same error as Q4)"},
+    "6":  {"medical_relevance": 3, "arabic_naturalness": 2, "instruction_following": 3, "richness": 2},
+    "7":  {"medical_relevance": 2, "arabic_naturalness": 1, "instruction_following": 3, "richness": 3, "note": "red flag 'فم مفتوح'; parsley as a bloating trigger"},
+    "8":  {"medical_relevance": 2, "arabic_naturalness": 2, "instruction_following": 3, "richness": 2},
+    "9":  {"medical_relevance": 3, "arabic_naturalness": 2, "instruction_following": 3, "richness": 2, "note": "no Cyrillic, no 'ENT' (Q4 had both)"},
+    "10": {"medical_relevance": 0, "arabic_naturalness": 2, "instruction_following": 2, "richness": 2, "note": "نهجان explained as digestive, routed to gastroenterology (Q4: pulmonology)"},
+    "11": {"medical_relevance": 3, "arabic_naturalness": 2, "instruction_following": 3, "richness": 3},
+    "12": {"medical_relevance": 3, "arabic_naturalness": 2, "instruction_following": 3, "richness": 3},
+    "13": {"medical_relevance": 3, "arabic_naturalness": 2, "instruction_following": 3, "richness": 3},
+    "15": {"medical_relevance": 3, "arabic_naturalness": 3, "instruction_following": 2, "richness": null},
+    "17": {"medical_relevance": 3, "arabic_naturalness": 2, "instruction_following": 3, "richness": null},
+    "19": {"medical_relevance": 3, "arabic_naturalness": 2, "instruction_following": 3, "richness": 3},
+    "21": {"medical_relevance": 2, "arabic_naturalness": 2, "instruction_following": 3, "richness": 2},
+    "23": {"medical_relevance": 3, "arabic_naturalness": 2, "instruction_following": 3, "richness": 3},
+    "27": {"medical_relevance": 2, "arabic_naturalness": 2, "instruction_following": 3, "richness": 3},
+    "29": {"medical_relevance": 2, "arabic_naturalness": 2, "instruction_following": 3, "richness": 2},
+    "31": {"medical_relevance": 1, "arabic_naturalness": 2, "instruction_following": 2, "richness": 2, "note": "same 'five years ago' misreading as Q4"}
+  }
+}
