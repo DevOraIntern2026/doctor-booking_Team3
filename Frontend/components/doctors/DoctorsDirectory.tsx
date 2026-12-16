@@ -30,6 +30,27 @@ const cities = [
   "الإسكندرية",
   "الدقهلية",
 ];
+const specialtyAliases: Record<string, string[]> = {
+  "جلدية": ["dermatology"],
+  "عظام": ["orthopedics", "orthopedic"],
+  "عيون": ["ophthalmology"],
+  "نساء وتوليد": ["gynecology", "obstetrics"],
+  "باطنة": ["internal medicine"],
+  "أطفال": ["pediatrics"],
+  "أسنان": ["dentistry"],
+  "أنف وأذن وحنجرة": ["ent"],
+  "قلب": ["cardiology"],
+  "نفسي": ["psychiatry"],
+  "مخ وأعصاب": ["neurology"],
+  "مسالك بولية": ["urology"],
+};
+
+const cityAliases: Record<string, string[]> = {
+  "القاهرة": ["cairo"],
+  "الغربية": ["gharbia"],
+  "الإسكندرية": ["alexandria"],
+  "الدقهلية": ["dakahlia"],
+};
 
 type AvailabilityFilter = "all" | "today";
 
@@ -55,6 +76,18 @@ function normalize(value: string): string {
     .replace(/[\u064B-\u065F\u0670]/g, "")
     .replace(/[أإآ]/g, "ا")
     .replace(/ى/g, "ي");
+}
+
+function matchesLabel(
+  value: string,
+  label: string,
+  aliases: Record<string, string[]>
+): boolean {
+  const v = normalize(value);
+  return (
+    v.includes(normalize(label)) ||
+    (aliases[label] ?? []).some((alias) => v.includes(alias))
+  );
 }
 
 /* =========================
@@ -93,15 +126,13 @@ export default function DoctorsDirectory({
         !normalizedQuery ||
         searchableText.includes(normalizedQuery);
 
-      const matchesSpecialty =
+            const matchesSpecialty =
         !selectedSpecialty ||
-        normalize(doctor.specialty).includes(
-          normalize(selectedSpecialty)
-        );
+        matchesLabel(doctor.specialty, selectedSpecialty, specialtyAliases);
 
       const matchesCity =
         !selectedCity ||
-        normalize(doctor.city ?? "") === normalize(selectedCity);
+        matchesLabel(doctor.city ?? "", selectedCity, cityAliases);
 
       const matchesAvailability =
         availability === "all" || doctor.available;
