@@ -96,3 +96,21 @@ export async function getSchedule(id: string): Promise<ScheduleDay[]> {
     return [];
   }
 }
+export async function apiPost<T>(path: string, body: unknown): Promise<T> {
+  const res = await fetch(`${BASE_URL}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data?.message ?? `Request failed (${res.status})`);
+  }
+  return data as T;
+}
+
+export function saveToken(token: string) {
+  try {
+    localStorage.setItem("token", token);
+  } catch {}
+}

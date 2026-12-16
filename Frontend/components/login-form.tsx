@@ -14,6 +14,10 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { apiPost, saveToken } from "@/lib/api";
+
+const LOGIN_PATH = "/auth/login"; // غيّريه حسب رد الباك
 
 const inputClass =
   "h-[52px] rounded-xl border border-[#D9E2EC] bg-white ps-12 pe-4 text-sm text-[#262626] placeholder:text-[#949494] shadow-[1px_2px_10px_rgba(1,31,70,0.04)]";
@@ -25,10 +29,35 @@ export function LoginForm({
   ...props
 }: React.ComponentProps<"form">) {
   const [showPassword, setShowPassword] = React.useState(false);
+    const router = useRouter();
+  const [email, setEmail] = React.useState("");
+  const [password, setPassword] = React.useState("");
+  const [error, setError] = React.useState("");
+  const [loading, setLoading] = React.useState(false);
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+    try {
+      const res = await apiPost<{
+        token?: string;
+        data?: { token?: string };
+      }>(LOGIN_PATH, { email, password });
+      const token = res.token ?? res.data?.token;
+      if (token) saveToken(token);
+      router.push("/doctors");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "حدث خطأ، حاول مرة أخرى");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <form
       dir="rtl"
+      onSubmit={handleSubmit}
       className={cn("flex w-full max-w-[490px] flex-col gap-5 font-cairo", className)}
       {...props}
     >
@@ -55,6 +84,8 @@ export function LoginForm({
               placeholder="أدخل بريدك الإلكتروني"
               required
               className={cn(inputClass, "h-11 text-sm ps-10")}
+                            value={email}
+              onChange={(e) => setEmail(e.target.value)}
             />
           </div>
         </Field>
@@ -71,6 +102,8 @@ export function LoginForm({
               placeholder="أدخل كلمة المرور"
               required
               className={cn(inputClass, "h-11 text-sm ps-10 pe-10")}
+             value={password}
+onChange={(e) => setPassword(e.target.value)}
             />
             <button
               type="button"
@@ -91,9 +124,13 @@ export function LoginForm({
           </div>
         </Field>
 
+        {error && (
+          <p className="text-sm font-medium text-red-600">{error}</p>
+        )}
         <Field className="mt-1">
           <Button
             type="submit"
+             disabled={loading}
             className="h-11 w-full rounded-xl bg-[#0151C4] text-sm font-medium text-white hover:bg-[#0151C4]/90"
           >
             تسجيل الدخول
