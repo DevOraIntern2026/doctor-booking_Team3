@@ -48,4 +48,51 @@ export async function getDoctors(): Promise<Doctor[]> {
   } catch {
     return [];
   }
+  }
+  
+  export type ApiReview = {
+  _id?: string;
+  rating: number;
+  comment: string;
+  name?: string;
+  createdAt?: string;
+};
+
+export type ReviewsResult = {
+  reviews: ApiReview[];
+  average: number;
+  count: number;
+};
+
+export async function getReviews(id: string): Promise<ReviewsResult> {
+  try {
+    const res = await apiGet<{
+      data: ApiReview[];
+      meta: { rating_average: number; rating_count: number };
+    }>(`/doctors/${id}/reviews`);
+    return {
+      reviews: res.data,
+      average: res.meta.rating_average,
+      count: res.meta.rating_count,
+    };
+  } catch {
+    return { reviews: [], average: 0, count: 0 };
+  }
+}
+
+export type ScheduleDay = {
+  date: string;
+  display_date: string;
+  slots: string[];
+};
+
+export async function getSchedule(id: string): Promise<ScheduleDay[]> {
+  try {
+    const res = await apiGet<{ data: { days: ScheduleDay[] } }>(
+      `/doctors/${id}/schedule`
+    );
+    return res.data.days;
+  } catch {
+    return [];
+  }
 }
