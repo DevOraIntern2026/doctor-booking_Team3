@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { apiPost } from "@/lib/api";
 
-const REGISTER_PATH = "/auth/register"; // غيّريه حسب رد الباك
+const REGISTER_PATH = "/auth/register";
 
 export function RegisterForm({ className, ...props }: React.ComponentPropsWithoutRef<"form">) {
     const router = useRouter();
@@ -34,13 +34,18 @@ export function RegisterForm({ className, ...props }: React.ComponentPropsWithou
         setLoading(true);
         try {
             await apiPost(REGISTER_PATH, {
-                name: formData.fullName, // اسم الحقل حسب رد الباك
+                full_name: formData.fullName,
                 email: formData.email,
                 password: formData.password,
             });
-            router.push("/varify");
+            router.push("/login");
         } catch (err) {
-            setError(err instanceof Error ? err.message : "حدث خطأ، حاول مرة أخرى");
+            const msg = err instanceof Error ? err.message : "";
+            setError(
+                msg.includes("already registered")
+                    ? "هذا البريد الإلكتروني مسجل بالفعل"
+                    : msg || "حدث خطأ، حاول مرة أخرى"
+            );
         } finally {
             setLoading(false);
         }
@@ -78,6 +83,7 @@ export function RegisterForm({ className, ...props }: React.ComponentPropsWithou
                                     onChange={handleChange}
                                     placeholder="أدخل اسمك بالكامل"
                                     required
+                                    minLength={2}
                                     className="h-[52px] w-full rounded-[12px] border-[#D9E2EC] bg-white pe-[44px] ps-[16px] text-[14px] font-normal text-[#262626] shadow-[1px_2px_10px_rgba(1,31,70,0.04)] placeholder:text-[#949494] focus-visible:ring-[#0151C4]"
                                 />
                                 <User className="pointer-events-none absolute end-4 top-1/2 size-5 -translate-y-1/2 text-[#949494]" />
@@ -116,6 +122,7 @@ export function RegisterForm({ className, ...props }: React.ComponentPropsWithou
                                     onChange={handleChange}
                                     placeholder="أدخل كلمة المرور"
                                     required
+                                    minLength={8}
                                     className="h-[52px] w-full rounded-[12px] border-[#D9E2EC] bg-white pe-[44px] ps-[44px] text-[14px] font-normal text-[#262626] shadow-[1px_2px_10px_rgba(1,31,70,0.04)] placeholder:text-[#949494] focus-visible:ring-[#0151C4]"
                                 />
                                 <Lock className="pointer-events-none absolute end-4 top-1/2 size-5 -translate-y-1/2 text-[#949494]" />
@@ -142,7 +149,7 @@ export function RegisterForm({ className, ...props }: React.ComponentPropsWithou
                         disabled={loading}
                         className="h-[52px] w-full rounded-[12px] bg-[#0151C4] text-[16px] font-medium text-white hover:bg-[#0151C4]/90"
                     >
-                        أنشئ حسابك
+                        {loading ? "جارٍ إنشاء الحساب..." : "أنشئ حسابك"}
                     </Button>
                 </div>
 
