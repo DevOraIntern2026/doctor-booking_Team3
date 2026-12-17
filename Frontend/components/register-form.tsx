@@ -7,10 +7,15 @@ import { User, Mail, Lock, Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { apiPost } from "@/lib/api";
+
+const REGISTER_PATH = "/auth/register";
 
 export function RegisterForm({ className, ...props }: React.ComponentPropsWithoutRef<"form">) {
     const router = useRouter();
     const [showPassword, setShowPassword] = useState(false);
+    const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
 
     const [formData, setFormData] = useState({
         fullName: "",
@@ -23,10 +28,27 @@ export function RegisterForm({ className, ...props }: React.ComponentPropsWithou
         setFormData((prev) => ({ ...prev, [name]: value }));
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        console.log("Register Form Data:", formData);
-        router.push("/verify-code");
+        setError("");
+        setLoading(true);
+        try {
+            await apiPost(REGISTER_PATH, {
+                full_name: formData.fullName,
+                email: formData.email,
+                password: formData.password,
+            });
+            router.push("/login");
+        } catch (err) {
+            const msg = err instanceof Error ? err.message : "";
+            setError(
+                msg.includes("already registered")
+                    ? "هذا البريد الإلكتروني مسجل بالفعل"
+                    : msg || "حدث خطأ، حاول مرة أخرى"
+            );
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -61,6 +83,7 @@ export function RegisterForm({ className, ...props }: React.ComponentPropsWithou
                                     onChange={handleChange}
                                     placeholder="أدخل اسمك بالكامل"
                                     required
+                                    minLength={2}
                                     className="h-[52px] w-full rounded-[12px] border-[#D9E2EC] bg-white pe-[44px] ps-[16px] text-[14px] font-normal text-[#262626] shadow-[1px_2px_10px_rgba(1,31,70,0.04)] placeholder:text-[#949494] focus-visible:ring-[#0151C4]"
                                 />
                                 <User className="pointer-events-none absolute end-4 top-1/2 size-5 -translate-y-1/2 text-[#949494]" />
@@ -99,6 +122,7 @@ export function RegisterForm({ className, ...props }: React.ComponentPropsWithou
                                     onChange={handleChange}
                                     placeholder="أدخل كلمة المرور"
                                     required
+                                    minLength={8}
                                     className="h-[52px] w-full rounded-[12px] border-[#D9E2EC] bg-white pe-[44px] ps-[44px] text-[14px] font-normal text-[#262626] shadow-[1px_2px_10px_rgba(1,31,70,0.04)] placeholder:text-[#949494] focus-visible:ring-[#0151C4]"
                                 />
                                 <Lock className="pointer-events-none absolute end-4 top-1/2 size-5 -translate-y-1/2 text-[#949494]" />
@@ -116,15 +140,19 @@ export function RegisterForm({ className, ...props }: React.ComponentPropsWithou
                         </div>
                     </div>
 
+                    {error && (
+                        <p className="text-right text-[14px] font-medium text-red-600">{error}</p>
+                    )}
+
                     <Button
                         type="submit"
+                        disabled={loading}
                         className="h-[52px] w-full rounded-[12px] bg-[#0151C4] text-[16px] font-medium text-white hover:bg-[#0151C4]/90"
                     >
-                        أنشئ حسابك
+                        {loading ? "جارٍ إنشاء الحساب..." : "أنشئ حسابك"}
                     </Button>
                 </div>
 
-            
                 <div className="flex flex-col gap-[20px]">
                     <div className="flex items-center justify-center gap-[12px] py-2">
                         <div className="h-[1px] w-full bg-[#B9B9B9]" />
