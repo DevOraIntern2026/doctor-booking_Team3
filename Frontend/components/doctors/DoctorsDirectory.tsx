@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useMemo, useState } from "react";
@@ -30,6 +29,7 @@ const cities = [
   "الإسكندرية",
   "الدقهلية",
 ];
+
 const specialtyAliases: Record<string, string[]> = {
   "جلدية": ["dermatology"],
   "عظام": ["orthopedics", "orthopedic"],
@@ -56,14 +56,11 @@ type AvailabilityFilter = "all" | "today";
 
 type SortOption = "recommended" | "rating" | "price";
 
-
-
 type DoctorsDirectoryProps = {
   doctors: Doctor[];
   initialQuery?: string;
   initialCity?: string;
 };
-
 
 /* =========================
    Text Normalization
@@ -78,16 +75,31 @@ function normalize(value: string): string {
     .replace(/ى/g, "ي");
 }
 
+function hasAlias(value: string, alias: string): boolean {
+  return new RegExp(`(^|[^a-z])${alias}([^a-z]|$)`).test(
+    value.toLowerCase()
+  );
+}
+
 function matchesLabel(
   value: string,
   label: string,
   aliases: Record<string, string[]>
 ): boolean {
-  const v = normalize(value);
   return (
-    v.includes(normalize(label)) ||
-    (aliases[label] ?? []).some((alias) => v.includes(alias))
+    normalize(value).includes(normalize(label)) ||
+    (aliases[label] ?? []).some((alias) => hasAlias(value, alias))
   );
+}
+
+function arabicTerms(
+  value: string,
+  aliases: Record<string, string[]>
+): string {
+  return Object.entries(aliases)
+    .filter(([, list]) => list.some((alias) => hasAlias(value, alias)))
+    .map(([label]) => label)
+    .join(" ");
 }
 
 /* =========================
@@ -119,14 +131,20 @@ export default function DoctorsDirectory({
 
     const result = doctorList.filter((doctor) => {
       const searchableText = normalize(
-        `${doctor.name} ${doctor.specialty} ${doctor.city ?? ""}`
+        `${doctor.name} ${doctor.specialty} ${arabicTerms(
+          doctor.specialty,
+          specialtyAliases
+        )} ${doctor.city ?? ""} ${arabicTerms(
+          doctor.city ?? "",
+          cityAliases
+        )}`
       );
 
       const matchesQuery =
         !normalizedQuery ||
         searchableText.includes(normalizedQuery);
 
-            const matchesSpecialty =
+      const matchesSpecialty =
         !selectedSpecialty ||
         matchesLabel(doctor.specialty, selectedSpecialty, specialtyAliases);
 
@@ -156,6 +174,7 @@ export default function DoctorsDirectory({
 
     return result;
   }, [
+    doctorList,
     query,
     selectedSpecialty,
     selectedCity,
