@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation"; // 1. استيراد الراوتر
+import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -11,11 +11,23 @@ import {
     InputOTPGroup,
     InputOTPSlot,
 } from "@/components/ui/input-otp";
+import { apiPost } from "@/lib/api";
+
+function getResetEmail(): string {
+    try {
+        return sessionStorage.getItem("resetEmail") ?? "";
+    } catch {
+        return "";
+    }
+}
 
 export function VerifyCodeForm({ className, ...props }: React.ComponentPropsWithoutRef<"form">) {
     const router = useRouter();
     const [otp, setOtp] = useState("");
     const [timer, setTimer] = useState(35);
+    const [error, setError] = useState("");
+    const [info, setInfo] = useState("");
+    const [loading, setLoading] = useState(false);
 
     useEffect(() => {
         if (timer > 0) {
@@ -24,11 +36,55 @@ export function VerifyCodeForm({ className, ...props }: React.ComponentPropsWith
         }
     }, [timer]);
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        console.log("Submitted OTP:", otp);
+        setError("");
+        setInfo("");
 
-        router.push("/new-password");
+        const email = getResetEmail();
+        if (!email) {
+            setError("انتهت الجلسة، يرجى البدء من جديد.");
+            return;
+        }
+        if (otp.length !== 6) {
+            setError("يرجى إدخال الرمز المكوّن من 6 أرقام.");
+            return;
+        }
+
+        setLoading(true);
+        try {
+            await apiPost("/auth/verify-email", { email, otp });
+            router.push("/new-password");
+        } catch (err) {
+            const msg = err instanceof Error ? err.message : "";
+            setError(
+                msg.includes("Invalid or expired")
+                    ? "الرمز غير صحيح أو منتهي الصلاحية"
+                    : msg || "حدث خطأ، حاول مرة أخرى"
+            );
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleResend = async () => {
+        setError("");
+        setInfo("");
+
+        const email = getResetEmail();
+        if (!email) {
+            setError("انتهت الجلسة، يرجى البدء من جديد.");
+            return;
+        }
+
+        try {
+            await apiPost("/auth/forgot-password", { email });
+            setTimer(35);
+            setInfo("تم إرسال رمز جديد إلى بريدك الإلكتروني.");
+        } catch (err) {
+            const msg = err instanceof Error ? err.message : "";
+            setError(msg || "تعذر إعادة الإرسال، حاول مرة أخرى");
+        }
     };
 
     return (
@@ -77,11 +133,19 @@ export function VerifyCodeForm({ className, ...props }: React.ComponentPropsWith
                         </InputOTP>
                     </div>
 
+                    {error && (
+                        <p className="text-right text-[14px] font-medium text-red-600">{error}</p>
+                    )}
+                    {info && (
+                        <p className="text-right text-[14px] font-medium text-[#2E9A93]">{info}</p>
+                    )}
+
                     <Button
                         type="submit"
+                        disabled={loading}
                         className="h-[52px] w-full rounded-[12px] bg-[#0151C4] text-[16px] font-medium text-white hover:bg-[#0151C4]/90"
                     >
-                        تأكيد
+                        {loading ? "جارٍ التحقق..." : "تأكيد"}
                     </Button>
                 </div>
 
@@ -91,7 +155,7 @@ export function VerifyCodeForm({ className, ...props }: React.ComponentPropsWith
                     ) : (
                         <button
                             type="button"
-                            onClick={() => setTimer(35)}
+                            onClick={handleResend}
                             className="text-[#0151C4] underline hover:opacity-80"
                         >
                             إعادة إرسال الرمز الآن
