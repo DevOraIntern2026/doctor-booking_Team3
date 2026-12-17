@@ -7,16 +7,29 @@ import { ArrowRight, Mail } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { apiPost } from "@/lib/api";
 
 export function ForgotPasswordForm({ className, ...props }: React.ComponentPropsWithoutRef<"form">) {
     const router = useRouter();
     const [email, setEmail] = useState("");
+    const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-
-        if (email) {
+        setError("");
+        setLoading(true);
+        try {
+            await apiPost("/auth/forgot-password", { email });
+            try {
+                sessionStorage.setItem("resetEmail", email);
+            } catch {}
             router.push("/varify");
+        } catch (err) {
+            const msg = err instanceof Error ? err.message : "";
+            setError(msg || "حدث خطأ، حاول مرة أخرى");
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -27,7 +40,6 @@ export function ForgotPasswordForm({ className, ...props }: React.ComponentProps
             className={cn("flex w-full max-w-[577px] flex-col gap-[36px] font-cairo", className)}
             {...props}
         >
-          
             <div className="flex justify-start">
                 <Link
                     href="/login"
@@ -47,7 +59,6 @@ export function ForgotPasswordForm({ className, ...props }: React.ComponentProps
                 </p>
             </div>
 
-        
             <div className="flex flex-col gap-[36px]">
                 <div className="flex flex-col gap-2">
                     <label htmlFor="email" className="text-right text-[18px] font-medium leading-[144%] text-[#262626]">
@@ -67,11 +78,16 @@ export function ForgotPasswordForm({ className, ...props }: React.ComponentProps
                     </div>
                 </div>
 
+                {error && (
+                    <p className="text-right text-[14px] font-medium text-red-600">{error}</p>
+                )}
+
                 <Button
                     type="submit"
+                    disabled={loading}
                     className="h-[52px] w-full rounded-[12px] bg-[#0151C4] text-[16px] font-medium text-white hover:bg-[#0151C4]/90"
                 >
-                    إرسال رمز التحقق
+                    {loading ? "جارٍ الإرسال..." : "إرسال رمز التحقق"}
                 </Button>
             </div>
         </form>
