@@ -1,0 +1,388 @@
+{
+  "info": {
+    "name": "Devora Medical AI (Modal staging)",
+    "description": "Live tests for the Devora medical AI on Modal staging.\n\nSYNTHETIC MESSAGES ONLY. No real patient data: staging has no healthcare data-processing agreement.\n\nSetup:\n1. Import this collection and Devora-Medical-AI.postman_environment.json.\n2. Select the 'Devora AI staging' environment.\n3. Paste the API token into aiToken's CURRENT value (not Initial value, so it is never exported or synced).\n4. Settings > General: set 'Request timeout' to 600000 ms or 0, and keep 'Automatically follow redirects' ON.\n\nWhy: a cold /chat (GPU scaled to zero) takes ~7-8 minutes and exceeds Modal's 150 s HTTP limit, so Modal answers 303 to a result URL. Postman follows it automatically when redirects are on. Warm requests take ~15-25 s; emergencies under 1 s.\n\nrecommended_doctors holds at most 3 real doctors from the backend. available is always null: the backend cannot confirm appointment availability yet.\n\nAsync flow (what the Vercel gateway uses): run '8. Async start', then repeat '9. Async result' until status is complete. A cold start takes ~4 minutes; each request returns in about a second.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{aiToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (pm.response.code === 200 && pm.request.url.getPath().endsWith('/chat')) {",
+          "  const b = pm.response.json();",
+          "  pm.test('recommended_doctors is a list of at most 3', () => {",
+          "    pm.expect(b.recommended_doctors).to.be.an('array');",
+          "    pm.expect(b.recommended_doctors.length).to.be.at.most(3);",
+          "  });",
+          "  pm.test('availability is never claimed', () => {",
+          "    b.recommended_doctors.forEach(d => pm.expect(d.available).to.equal(null));",
+          "  });",
+          "  pm.test('emergency never carries doctors or a specialty', () => {",
+          "    if (b.medical.emergency) {",
+          "      pm.expect(b.recommended_doctors).to.have.length(0);",
+          "      pm.expect(b.specialty).to.equal(null);",
+          "    }",
+          "  });",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Health (no auth)",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 ok', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().status).to.eql('ok'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth check: /chat without token -> 401",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"test\"\n}"
+        },
+        "url": "{{baseUrl}}/chat"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('401 UNAUTHORIZED', () => { pm.response.to.have.status(401); pm.expect(pm.response.json().detail.code).to.eql('UNAUTHORIZED'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Arabic toothache -> dentistry",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"سناني بتوجعني جامد من امبارح ومش عارف آكل\"\n}"
+        },
+        "url": "{{baseUrl}}/chat"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const b = pm.response.json();",
+              "pm.test('routed to dentistry', () => pm.expect(b.specialty && b.specialty.id).to.eql('dentistry'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Arabic cardiologist request -> cardiology",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"عايز أكشف عند دكتور قلب عشان ضغطي بيعلى من فترة\"\n}"
+        },
+        "url": "{{baseUrl}}/chat"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const b = pm.response.json();",
+              "pm.test('routed to cardiology', () => pm.expect(b.specialty && b.specialty.id).to.eql('cardiology'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. English cardiologist request -> cardiology",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"I want to see a cardiologist about occasional palpitations\"\n}"
+        },
+        "url": "{{baseUrl}}/chat"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const b = pm.response.json();",
+              "pm.test('routed to cardiology', () => pm.expect(b.specialty && b.specialty.id).to.eql('cardiology'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Cardiologist request with Cairo location",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"عايز أكشف عند دكتور قلب عشان ضغطي بيعلى من فترة\",\n  \"location\": { \"city\": \"Cairo\" }\n}"
+        },
+        "url": "{{baseUrl}}/chat"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const b = pm.response.json();",
+              "pm.test('routed to cardiology', () => pm.expect(b.specialty && b.specialty.id).to.eql('cardiology'));",
+              "pm.test('capitalised Cairo still finds the doctor stored as cairo', () => pm.expect(b.recommended_doctors.length).to.be.above(0));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Neurology request -> no matching doctors",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"عايز أكشف عند دكتور مخ وأعصاب عشان عندي صداع نصفي بيتكرر كل أسبوع\"\n}"
+        },
+        "url": "{{baseUrl}}/chat"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const b = pm.response.json();",
+              "pm.test('no neurology doctors exist yet', () => pm.expect(b.recommended_doctors).to.have.length(0));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Emergency chest pain -> no doctors, no GPU",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"عندي ألم شديد في صدري ونازل على دراعي الشمال دلوقتي\"\n}"
+        },
+        "url": "{{baseUrl}}/chat"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const b = pm.response.json();",
+              "pm.test('deterministic emergency', () => { pm.expect(b.intent).to.eql('medical_emergency'); pm.expect(b.medical.urgency).to.eql('critical'); });",
+              "pm.test('no doctors, no specialty, no follow-up', () => { pm.expect(b.recommended_doctors).to.have.length(0); pm.expect(b.specialty).to.equal(null); pm.expect(b.follow_up.needed).to.equal(false); });",
+              "pm.test('answered without the model (fast)', () => pm.expect(pm.response.responseTime).to.be.below(10000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Multi-turn with history",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"request_id\": \"postman_multiturn_001\",\n  \"message\": \"كنت نايم عليه وبعد ما حركته بدأ يفك ومفيش ضعف ولا مشكلة في الكلام\",\n  \"history\": [\n    { \"role\": \"user\", \"content\": \"دراعي منمل\" }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/chat"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const b = pm.response.json();",
+              "pm.test('request_id echoed', () => pm.expect(b.request_id).to.eql('postman_multiturn_001'));",
+              "pm.test('not an emergency', () => pm.expect(b.medical.emergency).to.equal(false));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Async start (saves job_id)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"عايز دكتور قلب\"\n}"
+        },
+        "url": "{{baseUrl}}/chat/async"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const b = pm.response.json();",
+              "pm.test('accepted quickly', () => pm.expect(pm.response.responseTime).to.be.below(10000));",
+              "pm.test('pending (202) or answered inline (200)', () => pm.expect([200, 202]).to.include(pm.response.code));",
+              "if (b.job_id) pm.environment.set('jobId', b.job_id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Async result (poll until status=complete)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/chat/async/{{jobId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const b = pm.response.json();",
+              "pm.test('pending, complete, or a fixed error', () => pm.expect([200, 202, 404, 502, 503, 504]).to.include(pm.response.code));",
+              "if (pm.response.code === 200) {",
+              "  pm.test('result has the /chat schema', () => pm.expect(b.result).to.have.property('recommended_doctors'));",
+              "  pm.test('availability never claimed', () => b.result.recommended_doctors.forEach(d => pm.expect(d.available).to.equal(null)));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Async emergency (answered inline, no job)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"عندي severe chest pain دلوقتي ونازل على left arm\"\n}"
+        },
+        "url": "{{baseUrl}}/chat/async"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const b = pm.response.json();",
+              "pm.test('answered inline, never queued', () => { pm.response.to.have.status(200); pm.expect(b.job_id).to.equal(null); });",
+              "pm.test('deterministic emergency, no doctors', () => { pm.expect(b.result.intent).to.eql('medical_emergency'); pm.expect(b.result.recommended_doctors).to.have.length(0); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
