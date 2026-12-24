@@ -15,6 +15,7 @@ export function NewPasswordForm({ className, ...props }: React.ComponentPropsWit
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
+    const [done, setDone] = useState(false);
 
     const [passwords, setPasswords] = useState({
         newPassword: "",
@@ -54,7 +55,7 @@ export function NewPasswordForm({ className, ...props }: React.ComponentPropsWit
             try {
                 sessionStorage.removeItem("resetEmail");
             } catch {}
-            router.push("/login");
+            setDone(true);
         } catch (err) {
             const msg = err instanceof Error ? err.message : "";
             setError(
@@ -68,6 +69,18 @@ export function NewPasswordForm({ className, ...props }: React.ComponentPropsWit
             setLoading(false);
         }
     };
+
+    if (done) {
+        return (
+            <div dir="rtl" className="flex w-full max-w-[577px] flex-col items-center gap-5 text-center font-cairo">
+                <h1 className="text-[26px] font-bold text-[#262626]">تم تغيير كلمة المرور بنجاح</h1>
+                <p className="text-[#667085]">تقدر دلوقتي تسجل الدخول بكلمة المرور الجديدة.</p>
+                <Button type="button" onClick={() => router.push("/login")} className="h-[52px] w-full rounded-[12px] bg-[#0151C4] text-white">
+                    تسجيل الدخول
+                </Button>
+            </div>
+        );
+    }
 
     return (
         <form
