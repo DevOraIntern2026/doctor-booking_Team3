@@ -60,6 +60,7 @@ type DoctorsDirectoryProps = {
   doctors: Doctor[];
   initialQuery?: string;
   initialCity?: string;
+  initialSpecialty?: string;
 };
 
 /* =========================
@@ -110,12 +111,14 @@ export default function DoctorsDirectory({
   doctors: doctorList,
   initialQuery = "",
   initialCity = "",
+  initialSpecialty = "",
 }: DoctorsDirectoryProps) {
   const [query, setQuery] = useState(initialQuery);
   const [selectedCity, setSelectedCity] = useState(initialCity);
   const [showFilters, setShowFilters] = useState(false);
 
-  const [selectedSpecialty, setSelectedSpecialty] = useState("");
+  const [selectedSpecialty, setSelectedSpecialty] =
+    useState(initialSpecialty);
   const [availability, setAvailability] =
     useState<AvailabilityFilter>("all");
   const [minRating, setMinRating] = useState(0);

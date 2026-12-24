@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { CalendarDays, ChevronDown, LogOut, User } from "lucide-react";
+import { CalendarDays, ChevronDown, LogOut, ShieldCheck, User } from "lucide-react";
 import { getToken } from "@/lib/api";
 
 export function AuthActions({ mobile, onNavigate }: { mobile?: boolean; onNavigate?: () => void }) {
@@ -36,6 +36,9 @@ export function AuthActions({ mobile, onNavigate }: { mobile?: boolean; onNaviga
       </Link>
       <Link href="/appointments" onClick={onNavigate} className="flex items-center gap-2 px-4 py-3 hover:bg-[#F7FAFC]">
         <CalendarDays className="size-4" /> مواعيدي
+      </Link>
+      <Link href="/insurance" onClick={onNavigate} className="flex items-center gap-2 px-4 py-3 hover:bg-[#F7FAFC]">
+        <ShieldCheck className="size-4" /> تأميني الطبي
       </Link>
       <button type="button" onClick={logout} className="flex w-full items-center gap-2 px-4 py-3 hover:bg-[#F7FAFC]">
         <LogOut className="size-4" /> خروج

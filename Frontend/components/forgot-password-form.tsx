@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { apiPost } from "@/lib/api";
 
-export function ForgotPasswordForm({ className, ...props }: React.ComponentPropsWithoutRef<"form">) {
+export function ForgotPasswordForm({ className, admin, ...props }: React.ComponentPropsWithoutRef<"form"> & { admin?: boolean }) {
     const router = useRouter();
     const [email, setEmail] = useState("");
     const [error, setError] = useState("");
@@ -24,7 +24,7 @@ export function ForgotPasswordForm({ className, ...props }: React.ComponentProps
             try {
                 sessionStorage.setItem("resetEmail", email);
             } catch {}
-            router.push("/varify");
+            router.push(admin ? "/admin/verify" : "/varify");
         } catch (err) {
             const msg = err instanceof Error ? err.message : "";
             setError(msg || "حدث خطأ، حاول مرة أخرى");
@@ -42,10 +42,10 @@ export function ForgotPasswordForm({ className, ...props }: React.ComponentProps
         >
             <div className="flex justify-start">
                 <Link
-                    href="/login"
-                    className="flex items-center gap-2 text-base font-medium text-[#0151C4] hover:underline"
+                    href={admin ? "/admin/login" : "/login"}
+                    className={cn("flex items-center gap-2 text-base font-medium text-[#0151C4] hover:underline", admin && "text-[#2E9A93]")}
                 >
-                    <ArrowRight className="size-5 text-[#0151C4]" />
+                    <ArrowRight className="size-5" />
                     <span>العودة إلى تسجيل الدخول</span>
                 </Link>
             </div>
@@ -85,7 +85,7 @@ export function ForgotPasswordForm({ className, ...props }: React.ComponentProps
                 <Button
                     type="submit"
                     disabled={loading}
-                    className="h-[52px] w-full rounded-[12px] bg-[#0151C4] text-[16px] font-medium text-white hover:bg-[#0151C4]/90"
+                    className={cn("h-[52px] w-full rounded-[12px] bg-[#0151C4] text-[16px] font-medium text-white hover:bg-[#0151C4]/90", admin && "bg-[#39C0B8] text-[16px] font-medium text-[#262626] hover:bg-[#39C0B8]/90")}
                 >
                     {loading ? "جارٍ الإرسال..." : "إرسال رمز التحقق"}
                 </Button>

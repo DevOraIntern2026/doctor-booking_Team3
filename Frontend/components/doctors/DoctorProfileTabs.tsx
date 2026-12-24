@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import AuthPromptModal from "@/components/auth/AuthPromptModal";
 import { getToken, type ApiReview, type ScheduleDay } from "@/lib/api";
@@ -134,6 +134,20 @@ export default function DoctorProfileTabs({
 
   const city = doctor.city || "لم تحدد المحافظة";
 
+  // زرار "احجز موعدك" في الصفحة بيفتح تبويب المواعيد
+  useEffect(() => {
+    const openAppointments = () => {
+      if (window.location.hash !== "#appointments") return;
+      setActiveTab("appointments");
+      document.getElementById("appointments")?.scrollIntoView({ behavior: "smooth" });
+      // نشيل الـ hash عشان الزرار يشتغل تاني
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    };
+    openAppointments();
+    window.addEventListener("hashchange", openAppointments);
+    return () => window.removeEventListener("hashchange", openAppointments);
+  }, []);
+
   const currentDay = scheduleDays.find((day) => day.date === selectedDay);
   const currentSlots = currentDay?.slots ?? [];
 
@@ -174,7 +188,7 @@ export default function DoctorProfileTabs({
   });
 
   return (
-    <div dir="rtl" className="min-w-0 space-y-3">
+    <div id="appointments" dir="rtl" className="min-w-0 scroll-mt-24 space-y-3">
       {/* Animated Tabs */}
       <div className="rounded-[10px] border border-[#E5EAF0] bg-white p-2">
         <div

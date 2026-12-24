@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { apiPost, getToken } from "@/lib/api";
 import { BookingStepper } from "./BookingStepper";
+import { Insurance, insuranceRequest, isUsable } from "@/lib/insurance";
 import { to24h } from "@/lib/appointments";
 
 /** البيانات اللي صفحة بروفايل الدكتور بتحفظها قبل ما تحوّل لـ /booking */
@@ -24,8 +25,6 @@ export type BookingDraft = {
 };
 
 const DRAFT_KEY = "bookingDraft";
-const INSURANCE_COVERAGE = 0.8; // TODO: تيجي من بيانات التأمين بتاعة المريض (شاشة "تأميني")
-const HAS_ACTIVE_INSURANCE = true; // TODO: نفس الكلام
 
 const arabicDays = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 const arabicMonths = [
@@ -177,12 +176,19 @@ export function BookingFlow() {
   const [ready, setReady] = useState(false);
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [notes, setNotes] = useState("");
-  const [payment, setPayment] = useState<"insurance" | "full">(
-    HAS_ACTIVE_INSURANCE ? "insurance" : "full"
-  );
+  const [payment, setPayment] = useState<"insurance" | "full">("full");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [bookingRef, setBookingRef] = useState("");
+  const [insurance, setInsurance] = useState<Insurance | null>(null);
+  const HAS_ACTIVE_INSURANCE = insurance !== null;
+  const INSURANCE_COVERAGE = (insurance?.coverage_percentage ?? 0) / 100;
+
+  useEffect(() => {
+    insuranceRequest()
+      .then((i) => setInsurance(i && isUsable(i) ? i : null))
+      .catch(() => setInsurance(null));
+  }, []);
 
   useEffect(() => {
     if (!getToken()) {
@@ -305,7 +311,7 @@ export function BookingFlow() {
                     selected={payment === "insurance"}
                     active
                     title="التأمين الطبي"
-                    desc="مصر للتأمين الطبي — تغطية 80٪ من قيمة الكشف"
+                    desc={insurance?.coverage_percentage != null ? `${insurance.insurance_company}، تغطية تقديرية ${insurance.coverage_percentage}٪ وتتأكد في العيادة` : `${insurance?.insurance_company}، التغطية تتحدد في العيادة`}
                     onSelect={() => setPayment("insurance")}
                   />
                 )}
@@ -323,7 +329,7 @@ export function BookingFlow() {
               <div className="flex flex-col gap-8">
                 <div className="flex flex-col">
                   <KeyValueRow label="سعر الكشف" value={`${draft.price} ج.م`} />
-                  {payment === "insurance" && (
+                  {payment === "insurance" && covered > 0 && (
                     <KeyValueRow
                       label={`تغطية التأمين (${Math.round(INSURANCE_COVERAGE * 100)}٪)`}
                       value={`-${covered} ج.م`}

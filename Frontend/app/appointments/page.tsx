@@ -8,7 +8,8 @@ import { CalendarPlus, Clock, MapPin, User } from "lucide-react";
 import {
   Appointment,
   AuthError,
-  cancelAppointment,
+  formatDate,
+  formatTime,
   getMyAppointments,
 } from "@/lib/appointments";
 
@@ -21,22 +22,6 @@ const STATUS = {
   cancelled: { label: "ملغي", style: "bg-[#FDECEC] text-[#B42318]" },
 };
 
-// التاريخ والوقت جايين من الـ API كنص، فبنعرضهم بـ UTC عشان اليوم ما يتغيرش
-function formatDate(date: string) {
-  return new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(`${date}T00:00:00Z`));
-}
-
-function formatTime(time: string) {
-  const [h, m] = time.split(":").map(Number);
-  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "ص" : "م"}`;
-}
-
 export default function AppointmentsPage() {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("upcoming");
@@ -45,9 +30,6 @@ export default function AppointmentsPage() {
   const [items, setItems] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [openId, setOpenId] = useState("");
-  const [reload, setReload] = useState(0);
-
   useEffect(() => {
     let ignore = false;
     setLoading(true);
@@ -67,18 +49,7 @@ export default function AppointmentsPage() {
     return () => {
       ignore = true;
     };
-  }, [tab, page, reload, router]);
-
-  const cancel = async (id: string) => {
-    if (!window.confirm("هل تريد إلغاء هذا الموعد؟")) return;
-    try {
-      await cancelAppointment(id);
-      setPage(1);
-      setReload((n) => n + 1);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "تعذر إلغاء الموعد");
-    }
-  };
+  }, [tab, page, router]);
 
   return (
     <main dir="rtl" className="min-h-screen bg-[#F7FAFC] font-cairo">
@@ -119,7 +90,6 @@ export default function AppointmentsPage() {
           <ul className="flex flex-col gap-4">
             {items.map((a) => {
               const d = a.doctor;
-              const open = openId === a.id;
               return (
                 <li key={a.id} className="rounded-2xl border border-[#D9E2EC] bg-white p-5">
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
@@ -158,29 +128,13 @@ export default function AppointmentsPage() {
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      aria-expanded={open}
-                      onClick={() => setOpenId(open ? "" : a.id)}
-                      className="h-10 rounded-lg border border-[#0151C4] px-4 text-[#0151C4]"
+                    <Link
+                      href={`/appointments/${a.id}`}
+                      className="flex h-10 items-center justify-center rounded-lg border border-[#0151C4] px-4 text-[#0151C4]"
                     >
-                      {open ? "إخفاء التفاصيل" : "عرض التفاصيل"}
-                    </button>
+                      عرض التفاصيل
+                    </Link>
                   </div>
-
-                  {open && (
-                    <div className="mt-4 flex flex-col gap-2 border-t border-[#D9E2EC] pt-4 text-[14px] text-[#262626]">
-                      <p>رقم الحجز: <bdi>{a.booking_reference}</bdi></p>
-                      <p>العيادة: {d?.clinic_name ?? "غير محددة"}</p>
-                      <p>العنوان: {d?.clinic_address ?? "غير محدد"}</p>
-                      {a.notes && <p>ملاحظتك: {a.notes}</p>}
-                      {a.status === "upcoming" && (
-                        <button type="button" onClick={() => cancel(a.id)} className="self-start text-red-600">
-                          إلغاء الموعد
-                        </button>
-                      )}
-                    </div>
-                  )}
                 </li>
               );
             })}

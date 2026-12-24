@@ -200,12 +200,12 @@ export default async function DoctorProfilePage({ params }: DoctorPageProps) {
                   </div>
                 </div>
 
-                <Link
-                  href={`/doctors/${doctor.id}/booking`}
+                <a
+                  href="#appointments"
                   className="mt-5 flex min-h-[40px] w-full items-center justify-center rounded-[7px] bg-[#244CB5] px-3 font-cairo text-[11px] font-bold text-white transition-colors duration-200 hover:bg-[#1F419F] active:bg-[#183783]"
                 >
                   احجز موعدك
-                </Link>
+                </a>
 
                 <p className="mt-2 text-center font-cairo text-[9px] font-medium leading-5 text-[#999999]">
                   تأكد من المواعيد المتاحة قبل إتمام الحجز.

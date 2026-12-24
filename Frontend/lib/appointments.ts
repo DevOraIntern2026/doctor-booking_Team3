@@ -65,3 +65,22 @@ export function to24h(time: string): string {
   }
   return `${String(hour).padStart(2, "0")}:${min}`;
 }
+
+export function getAppointment(id: string) {
+  return authRequest<{ data: Appointment }>(`/appointments/${id}`);
+}
+
+export function formatDate(date: string) {
+  return new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${date}T00:00:00Z`));
+}
+
+export function formatTime(time: string) {
+  const [h, m] = time.split(":").map(Number);
+  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "ص" : "م"}`;
+}
