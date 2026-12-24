@@ -1,6 +1,6 @@
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
-import { protect } from "../middleware/authMiddleware.js";
+import { protect, authorize } from "../middleware/authMiddleware.js";
 import {createDoctor,
 } from "../controllers/doctorController.js";
 import {createAdmin,admingetDoctors,createManyDoctors,
@@ -15,6 +15,8 @@ import{createManySpecialities,createSpeciality,getAllSpecialities,
 const router = Router();
 
 //only admin:
+router.use(protect, authorize("admin"));
+
 router.post("/",createAdmin)
 
 router.post("/addmanyspec",createManySpecialities)
@@ -31,9 +33,9 @@ router.post("/adddoctor",createDoctor)
 router.get("/adminviewdr",admingetDoctors)
 
 router.patch("/adminacceptdr/:id",acceptDoctor)
-router.patch("/admincancelldr/id",cancellDoctor)
-router.patch("/adminactivatedr/id",activateDoctor)
-router.patch("/admindeactivatedr/id",deactivateDoctor)
+router.patch("/admincancelldr/:id",cancellDoctor)
+router.patch("/adminactivatedr/:id",activateDoctor)
+router.patch("/admindeactivatedr/:id",deactivateDoctor)
 
 
 
