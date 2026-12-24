@@ -26,6 +26,9 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // شاشات الأدمن ليها تصميم لوحدها
+  if (pathname.startsWith("/admin")) return null;
+
   return (
     <header
       dir="rtl"

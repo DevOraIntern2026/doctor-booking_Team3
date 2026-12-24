@@ -10,7 +10,7 @@ export default function ConditionalFooter() {
     pathname === "/questions" ||
     pathname.startsWith("/questions/");
 
-  if (isQuestionScreen) {
+  if (isQuestionScreen || pathname.startsWith("/admin")) {
     return null;
   }
 

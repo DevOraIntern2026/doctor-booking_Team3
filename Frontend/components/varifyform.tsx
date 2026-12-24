@@ -21,7 +21,7 @@ function getResetEmail(): string {
     }
 }
 
-export function VerifyCodeForm({ className, ...props }: React.ComponentPropsWithoutRef<"form">) {
+export function VerifyCodeForm({ className, admin, ...props }: React.ComponentPropsWithoutRef<"form"> & { admin?: boolean }) {
     const router = useRouter();
     const [otp, setOtp] = useState("");
     const [timer, setTimer] = useState(35);
@@ -54,7 +54,7 @@ export function VerifyCodeForm({ className, ...props }: React.ComponentPropsWith
         setLoading(true);
         try {
             await apiPost("/auth/verify-email", { email, otp });
-            router.push("/new-password");
+            router.push(admin ? "/admin/new-password" : "/new-password");
         } catch (err) {
             const msg = err instanceof Error ? err.message : "";
             setError(
@@ -96,10 +96,10 @@ export function VerifyCodeForm({ className, ...props }: React.ComponentPropsWith
         >
             <div className="flex justify-start">
                 <Link
-                    href="/login"
-                    className="flex items-center gap-2 text-base font-medium text-[#0151C4] hover:underline"
+                    href={admin ? "/admin/login" : "/login"}
+                    className={cn("flex items-center gap-2 text-base font-medium text-[#0151C4] hover:underline", admin && "text-[#2E9A93]")}
                 >
-                    <ArrowRight className="size-5 text-[#0151C4]" />
+                    <ArrowRight className="size-5" />
                     <span>العودة إلى تسجيل الدخول</span>
                 </Link>
             </div>
@@ -121,12 +121,12 @@ export function VerifyCodeForm({ className, ...props }: React.ComponentPropsWith
                             value={otp}
                             onChange={(val) => setOtp(val)}
                         >
-                            <InputOTPGroup className="flex gap-[14px]">
+                            <InputOTPGroup className="flex gap-2 sm:gap-[14px]">
                                 {[0, 1, 2, 3, 4, 5].map((index) => (
                                     <InputOTPSlot
                                         key={index}
                                         index={index}
-                                        className="h-[82px] w-[84px] rounded-[12px] border-[#D9E2EC] bg-white text-center text-[24px] font-bold text-[#262626] shadow-[1px_2px_10px_rgba(1,31,70,0.04)] focus-visible:ring-[#0151C4]"
+                                        className="h-[60px] w-[44px] sm:h-[82px] sm:w-[84px] rounded-[12px] border-[#D9E2EC] bg-white text-center text-[24px] font-bold text-[#262626] shadow-[1px_2px_10px_rgba(1,31,70,0.04)] focus-visible:ring-[#0151C4]"
                                     />
                                 ))}
                             </InputOTPGroup>
@@ -143,7 +143,7 @@ export function VerifyCodeForm({ className, ...props }: React.ComponentPropsWith
                     <Button
                         type="submit"
                         disabled={loading}
-                        className="h-[52px] w-full rounded-[12px] bg-[#0151C4] text-[16px] font-medium text-white hover:bg-[#0151C4]/90"
+                        className={cn("h-[52px] w-full rounded-[12px] bg-[#0151C4] text-[16px] font-medium text-white hover:bg-[#0151C4]/90", admin && "bg-[#39C0B8] text-[16px] font-medium text-[#262626] hover:bg-[#39C0B8]/90")}
                     >
                         {loading ? "جارٍ التحقق..." : "تأكيد"}
                     </Button>
