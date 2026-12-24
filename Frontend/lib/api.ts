@@ -48,9 +48,9 @@ export async function getDoctors(): Promise<Doctor[]> {
   } catch {
     return [];
   }
-  }
-  
-  export type ApiReview = {
+}
+
+export type ApiReview = {
   _id?: string;
   rating: number;
   comment: string;
@@ -96,10 +96,15 @@ export async function getSchedule(id: string): Promise<ScheduleDay[]> {
     return [];
   }
 }
+
 export async function apiPost<T>(path: string, body: unknown): Promise<T> {
+  const token = getToken();
   const res = await fetch(`${BASE_URL}${path}`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
     body: JSON.stringify(body),
   });
   const data = await res.json().catch(() => ({}));
@@ -113,4 +118,12 @@ export function saveToken(token: string) {
   try {
     localStorage.setItem("token", token);
   } catch {}
+}
+
+export function getToken(): string | null {
+  try {
+    return localStorage.getItem("token");
+  } catch {
+    return null;
+  }
 }
