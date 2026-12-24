@@ -9,6 +9,7 @@ type Doctor = {
   price: number;
   available: boolean;
   image: string;
+  city?: string;
 };
 
 type DoctorCardProps = {
@@ -35,7 +36,7 @@ export default function DoctorCard({ doctor }: DoctorCardProps) {
       ====================================================== */}
       <div className="absolute inset-0">
         <Image
-          src={doctor.image}
+          src={doctor.image || "/logo.svg"}
           alt={doctor.name}
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
@@ -127,7 +128,7 @@ export default function DoctorCard({ doctor }: DoctorCardProps) {
               mt-2
               flex
               items-center
-              justify-between
+              justify-center
               px-4
               font-cairo
               text-[12px]
@@ -135,21 +136,6 @@ export default function DoctorCard({ doctor }: DoctorCardProps) {
               text-[#6B7385]
             "
           >
-            {/* Time */}
-            <span className="flex items-center gap-1.5">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.7" />
-                <path
-                  d="M12 7V12L15 14"
-                  stroke="currentColor"
-                  strokeWidth="1.7"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              آخر موعد: 6:30 م
-            </span>
-
             {/* Location */}
             <span className="flex items-center gap-1.5">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -160,7 +146,7 @@ export default function DoctorCard({ doctor }: DoctorCardProps) {
                 />
                 <circle cx="12" cy="10.5" r="2.2" stroke="currentColor" strokeWidth="1.7" />
               </svg>
-              المهندسين · الجيزة
+              {doctor.city}
             </span>
           </div>
 
@@ -201,7 +187,7 @@ export default function DoctorCard({ doctor }: DoctorCardProps) {
 
           {/* Quick Booking - LEFT */}
           <Link
-            href={`/doctors/${doctor.id}/booking`}
+            href={`/doctors/${doctor.id}`}
             className="
               flex
               h-[44px]

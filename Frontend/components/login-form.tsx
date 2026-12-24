@@ -52,7 +52,7 @@ export function LoginForm({
         localStorage.setItem("user", JSON.stringify(res.data.user));
       } catch {}
 
-      router.push("/doctors");
+      router.push("/landing");
     } catch (err) {
       const msg = err instanceof Error ? err.message : "";
       setError(
