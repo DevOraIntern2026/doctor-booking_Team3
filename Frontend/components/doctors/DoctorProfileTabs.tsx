@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import AuthPromptModal from "@/components/auth/AuthPromptModal";
-import type { ApiReview, ScheduleDay } from "@/lib/api";
+import { getToken, type ApiReview, type ScheduleDay } from "@/lib/api";
 
 type DoctorProfile = {
   id: string | number;
@@ -12,6 +13,7 @@ type DoctorProfile = {
   price: number;
   available: boolean;
   city?: string;
+  image?: string;
 };
 
 type TabKey = "about" | "reviews" | "appointments";
@@ -116,6 +118,7 @@ export default function DoctorProfileTabs({
   ratingCount,
   scheduleDays,
 }: DoctorProfileTabsProps) {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState<TabKey>("about");
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [selectedDay, setSelectedDay] = useState(
@@ -133,6 +136,29 @@ export default function DoctorProfileTabs({
 
   const currentDay = scheduleDays.find((day) => day.date === selectedDay);
   const currentSlots = currentDay?.slots ?? [];
+
+  const handleContinue = () => {
+    if (!getToken()) {
+      setShowAuthModal(true);
+      return;
+    }
+    try {
+      sessionStorage.setItem(
+        "bookingDraft",
+        JSON.stringify({
+          doctorId: doctor.id,
+          doctorName: doctor.name,
+          specialty: doctor.specialty,
+          image: doctor.image,
+          date: selectedDay,
+          time: selectedTime,
+          clinic: doctor.city || "العيادة",
+          price: doctor.price,
+        })
+      );
+    } catch {}
+    router.push("/booking");
+  };
 
   const ratingDistribution = [5, 4, 3, 2, 1].map((stars) => {
     const matching = reviews.filter(
@@ -627,7 +653,7 @@ export default function DoctorProfileTabs({
 
                     <button
                       type="button"
-                      onClick={() => setShowAuthModal(true)}
+                      onClick={handleContinue}
                       className="
                         flex
                         min-h-[38px]

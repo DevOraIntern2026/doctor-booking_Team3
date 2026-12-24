@@ -3,6 +3,7 @@ import Image from "next/image";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { AuthActions } from "@/components/auth/AuthActions";
 import { usePathname } from "next/navigation";
 
 const navItems = [
@@ -138,67 +139,7 @@ export default function Navbar() {
         </nav>
 
         {/* AUTH ACTIONS */}
-        <div className="hidden items-center gap-5 lg:flex">
-          {/* Nabdha Admin */}
-          <Link
-            href="/admin"
-            className="
-              whitespace-nowrap
-              font-cairo
-              text-[12px]
-              font-medium
-              text-[#A9B4C6]
-              transition-colors
-              duration-200
-              hover:text-[#0151C4]
-            "
-          >
-            ادارة نبضة
-          </Link>
-
-          {/* Login */}
-          <Link
-            href="/login"
-            className="
-              whitespace-nowrap
-              font-cairo
-              text-[13px]
-              font-medium
-              text-[#555555]
-              transition-colors
-              duration-200
-              hover:text-[#0151C4]
-            "
-          >
-            تسجيل الدخول
-          </Link>
-
-          {/* Main Button */}
-          <Link
-            href="/register"
-            className={`
-              flex
-              min-w-[100px]
-              items-center
-              justify-center
-              rounded-[8px]
-              bg-[#0151C4]
-              px-5
-              font-cairo
-              text-[13px]
-              font-bold
-              text-white
-              shadow-sm
-              transition-all
-              duration-300
-              hover:bg-[#0143A3]
-              active:scale-95
-              ${scrolled ? "h-[38px]" : "h-[42px]"}
-            `}
-          >
-            احجز موعدا
-          </Link>
-        </div>
+        <AuthActions />
 
         {/* MOBILE BUTTON */}
         <button
@@ -283,21 +224,7 @@ export default function Navbar() {
             );
           })}
 
-          <Link
-            href="/admin"
-            onClick={() => setMobileMenu(false)}
-            className="border-b border-gray-100 py-4 text-right font-cairo text-sm font-medium text-[#A9B4C6] transition-colors duration-200 hover:text-[#0151C4]"
-          >
-            ادارة نبضة
-          </Link>
-
-          <Link
-            href="/login"
-            onClick={() => setMobileMenu(false)}
-            className="mt-4 mb-2 flex items-center justify-center rounded-md bg-[#0151C4] py-3 text-sm font-medium text-white"
-          >
-            ادخل معنا
-          </Link>
+          <AuthActions mobile onNavigate={() => setMobileMenu(false)} />
         </nav>
       </div>
     </header>
