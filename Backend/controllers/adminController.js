@@ -11,7 +11,7 @@ import { scheduleSummary } from "../utils/slots.js";
 export const acceptDoctor = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const dr = await Dr.findById().populate("user_id", "full_name");
+    const dr = await Dr.findById(id).populate("user_id", "full_name");
 
     if (!dr) return next({ message: "Doctor not found", statusCode: 404 });
 
