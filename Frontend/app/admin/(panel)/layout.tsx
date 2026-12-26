@@ -14,7 +14,7 @@ const items = [
   { label: "الأطباء", icon: Stethoscope, href: "/admin/doctors" },
   { label: "المرضى", icon: Users },
   { label: "المواعيد", icon: CalendarPlus },
-  { label: "التخصصات", icon: LayoutGrid },
+  { label: "التخصصات", icon: LayoutGrid, href: "/admin/specialties" },
   { label: "التقارير والتحليلات", icon: BarChart3 },
   { label: "الإشعارات", icon: Bell },
 ];

@@ -1,16 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { Check, Lock, Eye, EyeOff } from "lucide-react";
+import Link from "next/link";
+import { Lock, Eye, EyeOff, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { apiPost } from "@/lib/api";
 
-export function NewPasswordForm({ className, admin, ...props }: React.ComponentPropsWithoutRef<"form"> & { admin?: boolean }) {
-    const router = useRouter();
-
+export function NewPasswordForm({ className, ...props }: React.ComponentPropsWithoutRef<"form">) {
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [error, setError] = useState("");
@@ -70,35 +68,32 @@ export function NewPasswordForm({ className, admin, ...props }: React.ComponentP
         }
     };
 
-    if (done && admin) {
-        return (
-            <div role="alertdialog" aria-label="تم تغيير كلمة المرور" className="fixed inset-0 z-50 flex items-start justify-center bg-[#124E4A]/50 p-6 font-cairo">
-                <div dir="rtl" className="flex w-full max-w-[616px] flex-col gap-3 rounded-2xl bg-[#EDFAED] p-4">
-                    <div className="flex items-center gap-4">
-                        <span className="flex size-[72px] shrink-0 items-center justify-center rounded-full bg-[#C8EFC9]">
-                            <Check className="size-10 text-[#40B644]" />
-                        </span>
-                        <div>
-                            <h1 className="text-[24px] font-bold text-[#262626]">تم تغيير كلمة المرور بنجاح!</h1>
-                            <p className="text-[14px] text-[#667085]">تقدر دلوقتي تسجل دخولك باستخدام كلمة المرور الجديدة.</p>
-                        </div>
-                    </div>
-                    <Button type="button" autoFocus onClick={() => router.push("/admin/login")} className="h-11 w-full rounded-[12px] bg-[#39C0B8] text-[#262626]">
-                        تسجيل الدخول
-                    </Button>
-                </div>
-            </div>
-        );
-    }
-
     if (done) {
         return (
-            <div dir="rtl" className="flex w-full max-w-[577px] flex-col items-center gap-5 text-center font-cairo">
-                <h1 className="text-[26px] font-bold text-[#262626]">تم تغيير كلمة المرور بنجاح</h1>
-                <p className="text-[#667085]">تقدر دلوقتي تسجل الدخول بكلمة المرور الجديدة.</p>
-                <Button type="button" onClick={() => router.push("/login")} className="h-[52px] w-full rounded-[12px] bg-[#0151C4] text-white">
+            <div
+                dir="rtl"
+                className={cn(
+                    "flex w-full max-w-[577px] flex-col items-center gap-[36px] text-center font-cairo",
+                    className
+                )}
+            >
+                <span className="flex size-[88px] items-center justify-center rounded-full bg-[#E3F6E4]">
+                    <Check className="size-11 text-[#47CA4C]" strokeWidth={2.5} />
+                </span>
+                <div className="flex flex-col gap-[10px]">
+                    <h1 className="text-[26px] font-bold leading-[131%] text-[#262626]">
+                        تم تغيير كلمة المرور بنجاح
+                    </h1>
+                    <p className="text-[16px] font-medium leading-[150%] text-[#667085]">
+                        يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.
+                    </p>
+                </div>
+                <Link
+                    href="/login"
+                    className="flex h-[52px] w-full items-center justify-center rounded-[12px] bg-[#0151C4] text-[16px] font-medium text-white hover:bg-[#0151C4]/90"
+                >
                     تسجيل الدخول
-                </Button>
+                </Link>
             </div>
         );
     }
@@ -183,9 +178,9 @@ export function NewPasswordForm({ className, admin, ...props }: React.ComponentP
                 <Button
                     type="submit"
                     disabled={loading}
-                    className={cn("h-[52px] w-full rounded-[12px] bg-[#0151C4] text-[16px] font-medium text-white hover:bg-[#0151C4]/90", admin && "bg-[#39C0B8] text-[16px] font-medium text-[#262626] hover:bg-[#39C0B8]/90")}
+                    className="h-[52px] w-full rounded-[12px] bg-[#0151C4] text-[16px] font-medium text-white hover:bg-[#0151C4]/90"
                 >
-                    {loading ? "جارٍ الحفظ..." : admin ? "حفظ كلمة المرور" : "تغيير كلمة المرور"}
+                    {loading ? "جارٍ الحفظ..." : "تغيير كلمة المرور"}
                 </Button>
             </div>
         </form>
