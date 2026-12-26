@@ -115,3 +115,53 @@ export type NewDoctorInput = {
 
 export const createDoctor = (input: NewDoctorInput) =>
   adminSend<{ data: { doctor_id: string } }>("POST", "/adddoctor", input);
+
+export type Paged<T> = {
+  data: T[];
+  meta: { page: number; limit: number; total: number; total_pages: number };
+};
+
+export type AdminPatient = {
+  id: string;
+  full_name: string;
+  email: string;
+  phone: string | null;
+  gender: "male" | "female" | null;
+  governorate: string | null;
+  avatar: string | null;
+  joined_at: string;
+  appointments_count: number;
+};
+
+export type AppointmentStatus = "upcoming" | "completed" | "missed" | "cancelled";
+
+export type AdminAppointment = {
+  id: string;
+  booking_reference: string;
+  appointment_date: string; // YYYY-MM-DD
+  appointment_time: string; // HH:mm
+  status: AppointmentStatus;
+  notes: string | null;
+  patient: { id: string; full_name: string; email: string; phone: string | null } | null;
+  doctor: {
+    id: string;
+    full_name: string | null;
+    speciality: string | null;
+    clinic_name: string | null;
+  } | null;
+};
+
+const qs = (params: Record<string, string | number | undefined>) => {
+  const sp = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== "") sp.set(k, String(v));
+  }
+  const s = sp.toString();
+  return s ? `?${s}` : "";
+};
+
+export const getAdminPatients = (p: { q?: string; page?: number }) =>
+  adminGet<Paged<AdminPatient>>(`/patients${qs(p)}`);
+
+export const getAdminAppointments = (p: { status?: string; date?: string; page?: number }) =>
+  adminGet<Paged<AdminAppointment>>(`/appointments${qs(p)}`);

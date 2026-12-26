@@ -30,7 +30,7 @@ export const createDoctor = async (req, res, next) => {
       languages,
       license_number,
       location,
-      availability,
+      schedule,
       slot_duration_minutes
     } = req.body;
 
@@ -108,7 +108,7 @@ export const createDoctor = async (req, res, next) => {
       languages,
       license_number,
       location,
-      availability,
+      schedule,
       slot_duration_minutes,
       approval_status: "pending"
     });
@@ -132,7 +132,7 @@ export const createDoctor = async (req, res, next) => {
         },
 
         consultation_fee: doctor.consultation_fee,
-        availability: doctor.availability,
+                schedule: doctor.schedule,
         is_active: doctor.is_active,
         approval_status: doctor.approval_status
       }
